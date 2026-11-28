@@ -1,0 +1,16 @@
+[
+  {
+    "task": "s1:ObserveAreaTask",
+    "vehicle": "s1:Rover01",
+    "requirement": "s1:ReqCameraObservation",
+    "capability": "s1:CameraObservation",
+    "config": "s1:InspectionPlatform",
+    "snapshot": "s1:Snapshot1030",
+    "state": "s1:CameraAvailableAtObservation",
+    "reading": "s1:CameraReady1030",
+    "time": "2026-11-26T10:30:00Z",
+    "wanted": "true",
+    "actual": "true",
+    "status": "supported and ready at snapshot"
+  }
+]

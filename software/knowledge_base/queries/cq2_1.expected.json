@@ -1,0 +1,11 @@
+[
+  {
+    "task": "s1:ObserveAreaTask",
+    "prerequisite": "s1:PreCameraAvailable",
+    "state": "s1:CameraAvailableAtObservation",
+    "subject": "https://example.org/is2/ugv-mission-planning/scenario-1#Camera01",
+    "property": "https://example.org/is2/ugv-mission-planning/scenario-1#availability",
+    "wanted": "true",
+    "when": "At observation start"
+  }
+]

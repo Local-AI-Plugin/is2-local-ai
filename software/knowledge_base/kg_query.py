@@ -66,13 +66,25 @@ def compact_iri(iri):
     return iri
 
 
+def compact_value(binding):
+    value = binding["value"]
+    if binding["type"] == "uri":
+        return compact_iri(value)
+    if binding.get("datatype") == PREFIXES["xsd"] + "decimal":
+        # Stores may return the same exact decimal with different lexical forms.
+        match = re.fullmatch(r"([+-]?)([0-9]+(?:\.[0-9]*)?|\.[0-9]+)", value)
+        if match:
+            integer, _, fraction = match[2].partition(".")
+            integer = integer.lstrip("0") or "0"
+            fraction = fraction.rstrip("0")
+            magnitude = f"{integer}.{fraction}" if fraction else integer
+            return "-" + magnitude if match[1] == "-" and magnitude != "0" else magnitude
+    return value
+
+
 def compact(rows):
-    """SPARQL JSON bindings -> [{var: 'prefix:name' or literal value}]."""
-    return [
-        {var: compact_iri(b["value"]) if b["type"] == "uri" else b["value"]
-         for var, b in row.items()}
-        for row in rows
-    ]
+    """Return compact IRIs and literal strings with stable xsd:decimal formatting."""
+    return [{var: compact_value(binding) for var, binding in row.items()} for row in rows]
 
 
 def prefix_block():
@@ -217,15 +229,18 @@ def log_run(record):
 def main():
     parser = argparse.ArgumentParser(description="Fuseki -> Python -> Qwen (Test 1)")
     parser.add_argument("query_id")
-    parser.add_argument("--task")
-    parser.add_argument("--mission")
+    entity_params = {name: spec for entry in load_registry().values()
+                     for name, spec in entry.get("params", {}).items()}
+    for name, spec in entity_params.items():
+        parser.add_argument(f"--{name}", help=spec["description"])
     parser.add_argument("--question", help="defaults to the registry wording")
     parser.add_argument("--rows-only", action="store_true", help="skip the LLM")
     args = parser.parse_args()
 
     try:
         entry = registry_entry(args.query_id)
-        sparql, resolved = build_query(args.query_id, task=args.task, mission=args.mission)
+        entities = {name: getattr(args, name) for name in entity_params}
+        sparql, resolved = build_query(args.query_id, **entities)
     except (LookupError, ValueError) as exc:
         parser.exit(2, f"error: {exc}\n")
     question = args.question or entry["question"]

@@ -1,0 +1,19 @@
+PREFIX ugv: <https://example.org/is2/ugv-mission-planning#>
+PREFIX s1:  <https://example.org/is2/ugv-mission-planning/scenario-1#>
+
+SELECT ?version ?report ?result ?constraint ?description ?scope ?step
+       ?value ?limit ?basis ?reason
+WHERE {
+  VALUES ?version { {{version}} }
+  ?version ugv:hasCandidateReport ?report .
+  ?report ugv:containsResult ?result .
+  ?result ugv:outcome ?outcome ; ugv:evaluatedConstraint ?constraint .
+  FILTER(STR(?outcome) = "violation")
+  OPTIONAL { ?constraint ugv:description ?description }
+  OPTIONAL { ?constraint ugv:scope ?scope }
+  OPTIONAL { ?result ugv:affectedSteps ?step }
+  OPTIONAL { ?result ugv:evaluatedValue ?value }
+  OPTIONAL { ?result ugv:applicableLimit ?limit }
+  OPTIONAL { ?result ugv:unitOrTimeBasis ?basis }
+  OPTIONAL { ?result ugv:explanation ?reason }
+}
