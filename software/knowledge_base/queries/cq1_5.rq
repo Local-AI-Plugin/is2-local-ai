@@ -1,0 +1,40 @@
+PREFIX ugv: <https://example.org/is2/ugv-mission-planning#>
+PREFIX s1:  <https://example.org/is2/ugv-mission-planning/scenario-1#>
+
+SELECT ?version ?report ?verdict ?check ?result ?outcome ?constraint
+       ?step ?value ?limit ?basis ?reason
+WHERE {
+  {
+    SELECT ?version ?report
+           (IF(!BOUND(?report), "no recorded assessment",
+             IF(MAX(?failed) = 1, "infeasible",
+               IF(MIN(?passed) = 1, "feasible", "unresolved"))) AS ?verdict)
+    WHERE {
+      VALUES ?version { s1:Alpha_V1 }
+      ?version ugv:versionId ?id .
+      OPTIONAL { ?version ugv:hasCandidateReport ?report }
+      VALUES ?needed { "Access" "Readiness" "Completion" "Completion deadline" "Energy reserve" }
+      OPTIONAL {
+        ?version ugv:hasCandidateReport ?report .
+        ?report ugv:containsResult ?r .
+        ?r ugv:checkName ?name ; ugv:outcome ?o .
+        FILTER(STR(?name) = ?needed)
+      }
+      BIND(IF(COALESCE(STR(?o), "") = "violation", 1, 0) AS ?failed)
+      BIND(IF(COALESCE(STR(?o), "") = "pass", 1, 0) AS ?passed)
+    }
+    GROUP BY ?version ?report
+  }
+  OPTIONAL {
+    ?version ugv:hasCandidateReport ?report .
+    ?report ugv:containsResult ?result .
+    ?result ugv:checkName ?check ; ugv:outcome ?outcome .
+    OPTIONAL { ?result ugv:evaluatedConstraint ?constraint }
+    OPTIONAL { ?result ugv:affectedSteps ?step }
+    OPTIONAL { ?result ugv:evaluatedValue ?value }
+    OPTIONAL { ?result ugv:applicableLimit ?limit }
+    OPTIONAL { ?result ugv:unitOrTimeBasis ?basis }
+    OPTIONAL { ?result ugv:explanation ?reason }
+  }
+}
+ORDER BY ?version ?report ?check

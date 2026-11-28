@@ -1,0 +1,23 @@
+[
+  {
+    "version": "s1:AlphaBravo_V1",
+    "step": "s1:ObserveBravo_AB1",
+    "predecessor": "s1:MoveAlphaToBravo_AB1",
+    "spec": "s1:MoveTask",
+    "direct": "true"
+  },
+  {
+    "version": "s1:AlphaBravo_V1",
+    "step": "s1:ObserveBravo_AB1",
+    "predecessor": "s1:MoveToAlpha_AB1",
+    "spec": "s1:MoveTask",
+    "direct": "false"
+  },
+  {
+    "version": "s1:AlphaBravo_V1",
+    "step": "s1:ObserveBravo_AB1",
+    "predecessor": "s1:ObserveAlpha_AB1",
+    "spec": "s1:ObserveAreaTask",
+    "direct": "false"
+  }
+]

@@ -1,0 +1,11 @@
+[
+  {
+    "brief": "s1:BriefAB_R1",
+    "report": "s1:Intake_AB_R1",
+    "finding": "s1:MissingTerrain_R1",
+    "mission": "s1:MissionAlphaBravo",
+    "factor": "s1:TerrainFactor",
+    "requirement": "s1:ReqTerrainEntry",
+    "field": "terrain"
+  }
+]

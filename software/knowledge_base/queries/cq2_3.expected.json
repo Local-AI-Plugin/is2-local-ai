@@ -1,0 +1,15 @@
+[
+  {
+    "version": "s1:AlphaBravo_V1",
+    "report": "s1:Report_AB1",
+    "result": "s1:Time_AB1",
+    "constraint": "s1:AlphaBravoDeadline",
+    "step": "s1:Return_AB1",
+    "description": "Complete the required return by noon.",
+    "scope": "MissionAlphaBravo",
+    "value": "2026-11-26T12:04:00Z",
+    "limit": "2026-11-26T12:00:00Z",
+    "basis": "UTC",
+    "reason": "Expected return at 12:04 UTC, four minutes past the limit."
+  }
+]

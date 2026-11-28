@@ -1,0 +1,12 @@
+PREFIX ugv: <https://example.org/is2/ugv-mission-planning#>
+PREFIX s1:  <https://example.org/is2/ugv-mission-planning/scenario-1#>
+
+SELECT ?brief ?finding ?mission ?field ?assertion ?value ?source
+WHERE {
+  VALUES ?brief { s1:BriefAB_R2 }
+  ?brief ugv:hasIntakeReport/ugv:containsResult ?finding ; ugv:supplies ?assertion .
+  ?finding ugv:conflictingAssertions ?assertion .
+  ?assertion ugv:isAbout ?mission ; ugv:field ?field ; ugv:typedValue ?value .
+  OPTIONAL { ?assertion ugv:sourceLocation ?source }
+}
+ORDER BY ?finding ?value
