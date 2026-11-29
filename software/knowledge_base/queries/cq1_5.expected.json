@@ -1,0 +1,56 @@
+[
+  {
+    "version": "s1:Alpha_V1",
+    "report": "s1:Report_A1",
+    "result": "s1:Access_A1",
+    "verdict": "feasible",
+    "check": "Access",
+    "outcome": "pass",
+    "reason": "Exercise assumption: all planned inspection locations are authorized and available during the inspection."
+  },
+  {
+    "version": "s1:Alpha_V1",
+    "report": "s1:Report_A1",
+    "result": "s1:Completion_A1",
+    "verdict": "feasible",
+    "check": "Completion",
+    "outcome": "pass",
+    "reason": "All assigned areas have observations and the final movement returns to staging."
+  },
+  {
+    "version": "s1:Alpha_V1",
+    "report": "s1:Report_A1",
+    "result": "s1:Time_A1",
+    "verdict": "feasible",
+    "check": "Completion deadline",
+    "outcome": "pass",
+    "constraint": "s1:AlphaDeadline",
+    "step": "s1:Return_A1",
+    "value": "2026-11-26T11:20:00Z",
+    "limit": "2026-11-26T12:00:00Z",
+    "basis": "UTC",
+    "reason": "Expected return at 11:20 UTC."
+  },
+  {
+    "version": "s1:Alpha_V1",
+    "report": "s1:Report_A1",
+    "result": "s1:Energy_A1",
+    "verdict": "feasible",
+    "check": "Energy reserve",
+    "outcome": "pass",
+    "constraint": "s1:Reserve20Wh",
+    "value": "72",
+    "limit": "20",
+    "basis": "Wh remaining",
+    "reason": "The predicted remaining energy meets the 20 Wh reserve."
+  },
+  {
+    "version": "s1:Alpha_V1",
+    "report": "s1:Report_A1",
+    "result": "s1:Readiness_A1",
+    "verdict": "feasible",
+    "check": "Readiness",
+    "outcome": "pass",
+    "reason": "Exercise assumption: the 10:30 camera availability reading persists through both planned observation windows where applicable."
+  }
+]

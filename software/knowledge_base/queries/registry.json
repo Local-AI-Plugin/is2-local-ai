@@ -9,5 +9,121 @@
       "task": {"class": "ugv:Task", "description": "Task name or ID, e.g. 'Observe an inspection area' or ObserveAreaTask"},
       "mission": {"class": "ugv:Mission", "description": "Mission ID, e.g. MissionAlpha. Omit to match any mission"}
     }
+  },
+  "cq1_2": {
+    "question": "Which required capabilities does the assigned UGV satisfy?",
+    "description": "Compare configuration support and readiness at the selected snapshot. The camera mapping is specific to Scenario 1.",
+    "file": "cq1_2.rq",
+    "template": "cq1_2_template.rq",
+    "expected": "cq1_2.expected.json",
+    "params": {
+      "mission": {
+        "class": "ugv:Mission",
+        "description": "Mission ID"
+      },
+      "task": {
+        "class": "ugv:Task",
+        "description": "Task name or ID"
+      },
+      "snapshot": {
+        "class": "ugv:VehicleStateSnapshot",
+        "description": "Vehicle state snapshot ID"
+      }
+    }
+  },
+  "cq1_3": {
+    "question": "Which METT-TC field is missing?",
+    "description": "Read the missing-field finding for a specific brief revision.",
+    "file": "cq1_3.rq",
+    "template": "cq1_3_template.rq",
+    "expected": "cq1_3.expected.json",
+    "params": {
+      "brief": {
+        "class": "ugv:MissionBrief",
+        "description": "Specific brief revision ID"
+      }
+    }
+  },
+  "cq1_4": {
+    "question": "Which mission assertions conflict?",
+    "description": "Return the assertions grouped by the recorded conflict for one brief revision.",
+    "file": "cq1_4.rq",
+    "template": "cq1_4_template.rq",
+    "expected": "cq1_4.expected.json",
+    "params": {
+      "brief": {
+        "class": "ugv:MissionBrief",
+        "description": "Specific brief revision ID"
+      }
+    }
+  },
+  "cq1_5": {
+    "question": "Is the single-location candidate feasible under the modeled constraints?",
+    "description": "Summarize the five Scenario 1 checks in the candidate version's recorded assessment.",
+    "file": "cq1_5.rq",
+    "template": "candidate_feasibility_template.rq",
+    "expected": "cq1_5.expected.json",
+    "params": {
+      "version": {
+        "class": "ugv:COAVersion",
+        "description": "Candidate version ID"
+      }
+    }
+  },
+  "cq1_6": {
+    "question": "Is the multi-location candidate feasible under the modeled constraints?",
+    "description": "Summarize the five Scenario 1 checks in the candidate version's recorded assessment.",
+    "file": "cq1_6.rq",
+    "template": "candidate_feasibility_template.rq",
+    "expected": "cq1_6.expected.json",
+    "params": {
+      "version": {
+        "class": "ugv:COAVersion",
+        "description": "Candidate version ID"
+      }
+    }
+  },
+  "cq2_1": {
+    "question": "What prerequisite must hold before an observation task starts?",
+    "description": "Retrieve the task's required state and any recorded source.",
+    "file": "cq2_1.rq",
+    "template": "cq2_1_template.rq",
+    "expected": "cq2_1.expected.json",
+    "params": {
+      "task": {
+        "class": "ugv:Task",
+        "description": "Task name or ID"
+      }
+    }
+  },
+  "cq2_2": {
+    "question": "Which tasks precede the Bravo observation task?",
+    "description": "Return the predecessor steps of the selected observation in a candidate version and flag direct dependencies.",
+    "file": "cq2_2.rq",
+    "template": "cq2_2_template.rq",
+    "expected": "cq2_2.expected.json",
+    "params": {
+      "version": {
+        "class": "ugv:COAVersion",
+        "description": "Candidate version ID"
+      },
+      "step": {
+        "class": "ugv:PlannedObservation",
+        "description": "Observation step ID within the candidate plan"
+      }
+    }
+  },
+  "cq2_3": {
+    "question": "Which modeled constraint does the candidate violate?",
+    "description": "Return recorded violations, limits and affected steps for the selected version.",
+    "file": "cq2_3.rq",
+    "template": "cq2_3_template.rq",
+    "expected": "cq2_3.expected.json",
+    "params": {
+      "version": {
+        "class": "ugv:COAVersion",
+        "description": "Candidate version ID"
+      }
+    }
   }
 }

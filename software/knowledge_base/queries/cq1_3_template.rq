@@ -1,0 +1,11 @@
+PREFIX ugv: <https://example.org/is2/ugv-mission-planning#>
+PREFIX s1:  <https://example.org/is2/ugv-mission-planning/scenario-1#>
+
+SELECT ?brief ?report ?finding ?mission ?field ?factor ?requirement
+WHERE {
+  VALUES ?brief { {{brief}} }
+  ?brief ugv:hasIntakeReport ?report .
+  ?report ugv:containsResult ?finding .
+  ?finding ugv:missingField ?field ; ugv:affectedFactor ?factor ;
+           ugv:affectedSubject ?mission ; ugv:unmetRequirement ?requirement .
+}

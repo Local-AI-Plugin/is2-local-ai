@@ -1,0 +1,39 @@
+PREFIX ugv: <https://example.org/is2/ugv-mission-planning#>
+PREFIX s1:  <https://example.org/is2/ugv-mission-planning/scenario-1#>
+PREFIX owl: <http://www.w3.org/2002/07/owl#>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+
+SELECT DISTINCT ?task ?vehicle ?requirement ?class ?axiom ?capability ?config
+                ?snapshot ?time ?state ?wanted ?reading ?actual ?status
+WHERE {
+  VALUES (?mission ?task ?snapshot) { ({{mission}} {{task}} {{snapshot}}) }
+  ?mission ugv:assignsTask ?task ; ugv:assignsVehicle ?vehicle .
+  {
+    ?task ugv:hasRequirement ?requirement .
+  } UNION {
+    ?task a ?class .
+    ?class rdfs:subClassOf+ ?axiom .
+    ?axiom a owl:Restriction ; owl:onProperty ugv:hasRequirement ;
+           owl:hasValue ?requirement .
+  }
+  ?requirement ugv:requiresCapability ?capability .
+  OPTIONAL {
+    ?vehicle ugv:hasConfiguration ?config .
+    ?config ugv:supportsCapability ?capability .
+  }
+  OPTIONAL {
+    # The fixture attaches the prerequisite to the task.
+    VALUES (?capability ?state) { (s1:CameraObservation s1:CameraAvailableAtObservation) }
+    ?task ugv:hasPrerequisite/ugv:requiresState ?state .
+    ?state ugv:subject ?subject ; ugv:property ?property ; ugv:requiredValue ?wanted .
+    OPTIONAL {
+      ?vehicle ugv:hasSnapshot ?snapshot .
+      ?snapshot ugv:recordedAt ?time ; ugv:containsReading ?reading .
+      ?reading ugv:subject ?subject ; ugv:property ?property ; ugv:observedValue ?actual .
+    }
+  }
+  BIND(IF(!BOUND(?config), "support unestablished",
+       IF(!BOUND(?actual), "readiness unestablished",
+       IF(?actual = ?wanted, "supported and ready at snapshot",
+                             "readiness contradicted at snapshot"))) AS ?status)
+}

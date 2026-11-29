@@ -1,0 +1,12 @@
+PREFIX ugv: <https://example.org/is2/ugv-mission-planning#>
+PREFIX s1:  <https://example.org/is2/ugv-mission-planning/scenario-1#>
+
+SELECT ?task ?prerequisite ?state ?subject ?property ?wanted ?when ?source
+WHERE {
+  VALUES ?task { {{task}} }
+  ?task ugv:hasPrerequisite ?prerequisite .
+  ?prerequisite ugv:requiresState ?state .
+  ?state ugv:subject ?subject ; ugv:property ?property ; ugv:requiredValue ?wanted .
+  OPTIONAL { ?state ugv:applicableTime ?when }
+  OPTIONAL { ?prerequisite ugv:sourceLocation ?source }
+}
