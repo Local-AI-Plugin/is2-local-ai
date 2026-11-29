@@ -39,6 +39,7 @@
   <owl:NamedIndividual rdf:about="#ReqCameraObservation">
     <rdf:type rdf:resource="https://example.org/is2/ugv-mission-planning#CapabilityRequirement"/>
     <ugv:requiresCapability rdf:resource="#CameraObservation"/>
+    <ugv:hasReadinessCondition rdf:resource="#CameraAvailableAtObservation"/>
   </owl:NamedIndividual>
   <owl:NamedIndividual rdf:about="#InspectionPlatform">
     <rdf:type rdf:resource="https://example.org/is2/ugv-mission-planning#Platform"/>
