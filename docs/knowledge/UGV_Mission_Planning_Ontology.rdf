@@ -278,6 +278,13 @@
     <rdfs:range rdf:resource="#Capability"/>
   </owl:ObjectProperty>
 
+  <owl:ObjectProperty rdf:about="#hasReadinessCondition">
+    <rdfs:label>has readiness condition</rdfs:label>
+    <rdfs:comment>Links a capability requirement to a state condition that must hold when the required capability is used.</rdfs:comment>
+    <rdfs:domain rdf:resource="#CapabilityRequirement"/>
+    <rdfs:range rdf:resource="#StateCondition"/>
+  </owl:ObjectProperty>
+
   <owl:ObjectProperty rdf:about="#hasConfiguration">
     <rdfs:domain rdf:resource="#UGV"/>
     <rdfs:range rdf:resource="#Platform"/>
