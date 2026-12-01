@@ -1,0 +1,29 @@
+@prefix ugv: <https://example.org/is2/ugv-mission-planning#> .
+@prefix ex: <urn:inspection:> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+ex:brief1 a ugv:MissionBrief ; ugv:briefId "INS-1" ; ugv:revision "1" ;
+    ugv:supplies ex:location .
+ex:brief2 a ugv:MissionBrief ; ugv:briefId "INS-1" ; ugv:revision "2" .
+ex:inspection a ugv:Mission ; ugv:documentedBy ex:brief1, ex:brief2 .
+ex:site a ugv:METTCFactor .
+ex:location a ugv:CiviliansAndInfrastructureAssertion ;
+    ugv:field "inspectionBay"^^xsd:string ; ugv:isAbout ex:inspection ; ugv:concernsFactor ex:site ;
+    ugv:typedValue "Bay 3" ; ugv:sourceLocation "Revision 1, section 2" ;
+    ugv:assertionStatus "active"^^xsd:string .
+
+ex:draft a ugv:COAVersion ; ugv:versionOf ex:proposal ; ugv:specifiesPlan ex:plan ;
+    ugv:planningBaseline ex:baseline .
+ex:proposal a ugv:CourseOfAction ; ugv:hasVersion ex:draft .
+ex:baseline a ugv:VehicleStateSnapshot ; ugv:snapshotOf ex:inspectionCart .
+ex:inspectionCart a ugv:UGV .
+ex:plan a ugv:Plan ; ugv:planOfVersion ex:draft ; ugv:containsStep ex:step .
+ex:step a ugv:PlannedTask ; ugv:stepOfPlan ex:plan ; ugv:usesSpecification ex:inspect .
+ex:inspect a ugv:Task ; ugv:hasRequirement ex:measurement ;
+    ugv:hasPrerequisite ex:bayAccess .
+ex:measurement a ugv:CapabilityRequirement ; ugv:requiresCapability ex:measure ;
+    ugv:hasReadinessCondition ex:calibrated .
+ex:measure a ugv:Capability .
+ex:calibrated a ugv:StateCondition .
+ex:bayAccess a ugv:Prerequisite ; ugv:requiresState ex:bayOpen .
+ex:bayOpen a ugv:StateCondition .

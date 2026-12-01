@@ -127,3 +127,40 @@ question, use `software/runtime/ask.py` (see [software/README.md](../README.md))
   `owl:hasValue` UNION branch in CQ1.1 does.
 - Future work: move mission data into named staging/active mission graphs for revisions and
   approval. `load_kg.py --graph IRI` already loads into a named graph, and queries would add `FROM <IRI>`.
+## Local inspection input validation
+
+`kg_checks.check_intake` takes the submitted graph, the exact brief
+revision IRI, and the applicable `kg_validation.FieldRule` entries. Each rule
+identifies a completeness requirement, its affected subject, the field, the
+expected assertion class, and the value datatype. Use the rule flags for source
+requirements and single-valued fields. Only active assertions linked by
+`supplies` from the submitted revision count toward completeness.
+
+Call `kg_checks.check_candidate(graph, version)` with an RDFLib graph that
+contains the draft. Validation sees only the submitted version and the records
+it references (its course of action, plan, steps, tasks, requirements,
+prerequisites, conditions, and baseline), so other drafts in the same graph
+cannot add findings to its report. Each check returns the outcome and an RDF
+report graph that the caller can persist. A conforming candidate's capability
+readiness conditions are marked unresolved pending an evidence assessment.
+
+Both checks also run `kg_checks.check_report` on the generated report and
+return its outcome as `report_integrity`. Persist the report only when that
+status is `conforms`. `report_shapes.ttl` requires exactly one
+`checkedBriefRevision` or `checkedVersion` link with its matching backlink, a
+`checkedAt` timestamp, at least one `containsResult`, and a `resultOf` backlink
+on every result.
+
+`kg_validation.validate_input` accepts an RDFLib graph or inline Turtle.
+It returns `conforms`, `violations`, or `error`. The `*_shapes.ttl` files are
+the shapes the code loads; the `*_shapes.rdf` files are RDF/XML copies. The
+`validate_kg_input` tool registered in `kg_agent.py` calls the same function
+with inline Turtle, a stage, an exact record IRI, and the applicable intake
+profile for intake checks.
+
+Run the civilian equipment-inspection acceptance tests from the repository
+root after installing the knowledge-base requirements.
+
+```shell
+python -m unittest discover -s software/knowledge_base -p test_kg_validation.py -v
+```

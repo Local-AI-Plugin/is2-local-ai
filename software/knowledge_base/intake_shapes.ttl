@@ -1,0 +1,26 @@
+@prefix ugv: <https://example.org/is2/ugv-mission-planning#> .
+@prefix v: <urn:is2:validation:> .
+@prefix sh: <http://www.w3.org/ns/shacl#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+v:Intake a sh:NodeShape ;
+    sh:class ugv:MissionBrief ;
+    sh:property [ sh:path ugv:briefId ; sh:minCount 1 ; sh:maxCount 1 ;
+                  sh:datatype xsd:string ; sh:minLength 1 ] ;
+    sh:property [ sh:path ugv:revision ; sh:minCount 1 ; sh:maxCount 1 ;
+                  sh:datatype xsd:string ; sh:minLength 1 ] ;
+    sh:property [ sh:path ugv:supplies ; sh:nodeKind sh:BlankNodeOrIRI ] .
+
+v:Assertion a sh:NodeShape ;
+    sh:targetObjectsOf ugv:supplies ;
+    sh:property [ sh:path ugv:isAbout ; sh:minCount 1 ; sh:maxCount 1 ;
+                  sh:or ( [ sh:class ugv:Mission ] [ sh:class ugv:Task ] ) ] ;
+    sh:property [ sh:path ugv:concernsFactor ; sh:minCount 1 ; sh:class ugv:METTCFactor ] ;
+    sh:property [ sh:path ugv:field ; sh:minCount 1 ; sh:maxCount 1 ;
+                  sh:datatype xsd:string ; sh:minLength 1 ] ;
+    sh:property [ sh:path ugv:typedValue ; sh:minCount 1 ; sh:maxCount 1 ;
+                  sh:nodeKind sh:Literal ] ;
+    sh:property [ sh:path ugv:sourceLocation ; sh:maxCount 1 ;
+                  sh:datatype xsd:string ; sh:minLength 1 ] ;
+    sh:property [ sh:path ugv:assertionStatus ; sh:minCount 1 ; sh:maxCount 1 ;
+                  sh:datatype xsd:string ; sh:minLength 1 ] .

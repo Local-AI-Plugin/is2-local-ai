@@ -1,0 +1,45 @@
+@prefix ugv: <https://example.org/is2/ugv-mission-planning#> .
+@prefix v: <urn:is2:validation:> .
+@prefix sh: <http://www.w3.org/ns/shacl#> .
+
+v:Candidate a sh:NodeShape ;
+    sh:class ugv:COAVersion ;
+    sh:property [ sh:path ugv:versionOf ; sh:minCount 1 ; sh:maxCount 1 ;
+                  sh:class ugv:CourseOfAction ] ;
+    sh:property [ sh:path [ sh:inversePath ugv:hasVersion ] ; sh:equals ugv:versionOf ] ;
+    sh:property [ sh:path ugv:specifiesPlan ; sh:minCount 1 ; sh:maxCount 1 ;
+                  sh:class ugv:Plan ] ;
+    sh:property [ sh:path ugv:planningBaseline ; sh:minCount 1 ; sh:maxCount 1 ;
+                  sh:class ugv:VehicleStateSnapshot ] .
+
+v:Plan a sh:NodeShape ;
+    sh:targetObjectsOf ugv:specifiesPlan ;
+    sh:property [ sh:path ugv:planOfVersion ; sh:minCount 1 ; sh:maxCount 1 ;
+                  sh:class ugv:COAVersion ] ;
+    sh:property [ sh:path [ sh:inversePath ugv:specifiesPlan ] ;
+                  sh:equals ugv:planOfVersion ] ;
+    sh:property [ sh:path ugv:containsStep ; sh:minCount 1 ; sh:class ugv:PlannedTask ] .
+
+v:Step a sh:NodeShape ;
+    sh:targetObjectsOf ugv:containsStep ;
+    sh:property [ sh:path ugv:stepOfPlan ; sh:minCount 1 ; sh:maxCount 1 ; sh:class ugv:Plan ] ;
+    sh:property [ sh:path [ sh:inversePath ugv:containsStep ] ; sh:equals ugv:stepOfPlan ] ;
+    sh:property [ sh:path ugv:usesSpecification ; sh:minCount 1 ; sh:maxCount 1 ; sh:class ugv:Task ] .
+
+v:Baseline a sh:NodeShape ;
+    sh:targetObjectsOf ugv:planningBaseline ;
+    sh:property [ sh:path ugv:snapshotOf ; sh:minCount 1 ; sh:maxCount 1 ; sh:class ugv:UGV ] .
+
+v:Requirement a sh:NodeShape ;
+    sh:targetObjectsOf ugv:hasRequirement ;
+    sh:targetSubjectsOf ugv:hasReadinessCondition ;
+    sh:class ugv:CapabilityRequirement ;
+    sh:property [ sh:path ugv:requiresCapability ; sh:minCount 1 ; sh:maxCount 1 ;
+                  sh:class ugv:Capability ] ;
+    sh:property [ sh:path ugv:hasReadinessCondition ; sh:class ugv:StateCondition ] .
+
+v:Prerequisite a sh:NodeShape ;
+    sh:targetObjectsOf ugv:hasPrerequisite ;
+    sh:class ugv:Prerequisite ;
+    sh:property [ sh:path ugv:requiresState ; sh:minCount 1 ; sh:maxCount 1 ;
+                  sh:class ugv:StateCondition ] .
