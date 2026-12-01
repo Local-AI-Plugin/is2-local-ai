@@ -1,0 +1,92 @@
+<?xml version="1.0" encoding="utf-8"?>
+<rdf:RDF
+   xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#"
+   xmlns:sh="http://www.w3.org/ns/shacl#"
+>
+  <rdf:Description rdf:nodeID="n6186b88c57bc40f38cb02beec6c6e47ab4">
+    <sh:path rdf:resource="https://example.org/is2/ugv-mission-planning#isAbout"/>
+    <sh:minCount rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">1</sh:minCount>
+    <sh:maxCount rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">1</sh:maxCount>
+    <sh:or rdf:nodeID="n6186b88c57bc40f38cb02beec6c6e47ab7"/>
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="n6186b88c57bc40f38cb02beec6c6e47ab8">
+    <rdf:first rdf:nodeID="n6186b88c57bc40f38cb02beec6c6e47ab6"/>
+    <rdf:rest rdf:resource="http://www.w3.org/1999/02/22-rdf-syntax-ns#nil"/>
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="n6186b88c57bc40f38cb02beec6c6e47ab9">
+    <sh:path rdf:resource="https://example.org/is2/ugv-mission-planning#concernsFactor"/>
+    <sh:minCount rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">1</sh:minCount>
+    <sh:class rdf:resource="https://example.org/is2/ugv-mission-planning#METTCFactor"/>
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="n6186b88c57bc40f38cb02beec6c6e47ab2">
+    <sh:path rdf:resource="https://example.org/is2/ugv-mission-planning#revision"/>
+    <sh:minCount rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">1</sh:minCount>
+    <sh:maxCount rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">1</sh:maxCount>
+    <sh:datatype rdf:resource="http://www.w3.org/2001/XMLSchema#string"/>
+    <sh:minLength rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">1</sh:minLength>
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="n6186b88c57bc40f38cb02beec6c6e47ab11">
+    <sh:path rdf:resource="https://example.org/is2/ugv-mission-planning#typedValue"/>
+    <sh:minCount rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">1</sh:minCount>
+    <sh:maxCount rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">1</sh:maxCount>
+    <sh:nodeKind rdf:resource="http://www.w3.org/ns/shacl#Literal"/>
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="n6186b88c57bc40f38cb02beec6c6e47ab3">
+    <sh:path rdf:resource="https://example.org/is2/ugv-mission-planning#supplies"/>
+    <sh:nodeKind rdf:resource="http://www.w3.org/ns/shacl#BlankNodeOrIRI"/>
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="n6186b88c57bc40f38cb02beec6c6e47ab12">
+    <sh:path rdf:resource="https://example.org/is2/ugv-mission-planning#sourceLocation"/>
+    <sh:maxCount rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">1</sh:maxCount>
+    <sh:datatype rdf:resource="http://www.w3.org/2001/XMLSchema#string"/>
+    <sh:minLength rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">1</sh:minLength>
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="n6186b88c57bc40f38cb02beec6c6e47ab6">
+    <sh:class rdf:resource="https://example.org/is2/ugv-mission-planning#Task"/>
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="n6186b88c57bc40f38cb02beec6c6e47ab13">
+    <sh:path rdf:resource="https://example.org/is2/ugv-mission-planning#assertionStatus"/>
+    <sh:minCount rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">1</sh:minCount>
+    <sh:maxCount rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">1</sh:maxCount>
+    <sh:datatype rdf:resource="http://www.w3.org/2001/XMLSchema#string"/>
+    <sh:minLength rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">1</sh:minLength>
+  </rdf:Description>
+  <rdf:Description rdf:about="urn:is2:validation:Intake">
+    <rdf:type rdf:resource="http://www.w3.org/ns/shacl#NodeShape"/>
+    <sh:class rdf:resource="https://example.org/is2/ugv-mission-planning#MissionBrief"/>
+    <sh:property rdf:nodeID="n6186b88c57bc40f38cb02beec6c6e47ab1"/>
+    <sh:property rdf:nodeID="n6186b88c57bc40f38cb02beec6c6e47ab2"/>
+    <sh:property rdf:nodeID="n6186b88c57bc40f38cb02beec6c6e47ab3"/>
+  </rdf:Description>
+  <rdf:Description rdf:about="urn:is2:validation:Assertion">
+    <rdf:type rdf:resource="http://www.w3.org/ns/shacl#NodeShape"/>
+    <sh:targetObjectsOf rdf:resource="https://example.org/is2/ugv-mission-planning#supplies"/>
+    <sh:property rdf:nodeID="n6186b88c57bc40f38cb02beec6c6e47ab4"/>
+    <sh:property rdf:nodeID="n6186b88c57bc40f38cb02beec6c6e47ab9"/>
+    <sh:property rdf:nodeID="n6186b88c57bc40f38cb02beec6c6e47ab10"/>
+    <sh:property rdf:nodeID="n6186b88c57bc40f38cb02beec6c6e47ab11"/>
+    <sh:property rdf:nodeID="n6186b88c57bc40f38cb02beec6c6e47ab12"/>
+    <sh:property rdf:nodeID="n6186b88c57bc40f38cb02beec6c6e47ab13"/>
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="n6186b88c57bc40f38cb02beec6c6e47ab10">
+    <sh:path rdf:resource="https://example.org/is2/ugv-mission-planning#field"/>
+    <sh:minCount rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">1</sh:minCount>
+    <sh:maxCount rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">1</sh:maxCount>
+    <sh:datatype rdf:resource="http://www.w3.org/2001/XMLSchema#string"/>
+    <sh:minLength rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">1</sh:minLength>
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="n6186b88c57bc40f38cb02beec6c6e47ab1">
+    <sh:path rdf:resource="https://example.org/is2/ugv-mission-planning#briefId"/>
+    <sh:minCount rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">1</sh:minCount>
+    <sh:maxCount rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">1</sh:maxCount>
+    <sh:datatype rdf:resource="http://www.w3.org/2001/XMLSchema#string"/>
+    <sh:minLength rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">1</sh:minLength>
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="n6186b88c57bc40f38cb02beec6c6e47ab5">
+    <sh:class rdf:resource="https://example.org/is2/ugv-mission-planning#Mission"/>
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="n6186b88c57bc40f38cb02beec6c6e47ab7">
+    <rdf:first rdf:nodeID="n6186b88c57bc40f38cb02beec6c6e47ab5"/>
+    <rdf:rest rdf:nodeID="n6186b88c57bc40f38cb02beec6c6e47ab8"/>
+  </rdf:Description>
+</rdf:RDF>

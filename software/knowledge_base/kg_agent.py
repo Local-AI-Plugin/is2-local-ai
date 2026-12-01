@@ -13,6 +13,7 @@ import time
 import json5
 from qwen_agent.agents import Assistant
 from qwen_agent.tools.base import BaseTool, register_tool
+from kg_validation_tool import ValidateKGInput
 
 from kg_query import (QUERIES, check_llm, compact, compact_iri, final_content, llm_config,
                       load_registry, log_run, registry_entry, resolve, run_query)
@@ -28,6 +29,8 @@ SYSTEM_MESSAGE = (
     "unknown name, you may retry with one of the known names it lists. "
     "Answer using only the tool results and name the entities that support the "
     "answer. If the results are empty or a detail is missing, say so."
+    " For a validation request with inline RDF, use validate_kg_input with the supplied "
+    "record IRI and intake profile. Explain the returned findings without inventing input."
 )
 
 
@@ -65,7 +68,7 @@ class QueryKG(BaseTool):
 
 
 def make_bot():
-    return Assistant(llm=llm_config(), function_list=["query_kg"],
+    return Assistant(llm=llm_config(), function_list=["query_kg", ValidateKGInput.name],
                      system_message=SYSTEM_MESSAGE)
 
 
