@@ -1,0 +1,49 @@
+@prefix ugv: <https://example.org/is2/ugv-mission-planning#> .
+@prefix v: <urn:is2:validation:> .
+@prefix sh: <http://www.w3.org/ns/shacl#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+# Report-integrity check, run on a generated report before it is persisted.
+# The application targets v:Report at the one report node being saved.
+
+v:Report a sh:NodeShape ;
+    sh:xone ( v:IntakeReport v:CandidateReport ) ;
+    sh:message "A report must be exactly one of an intake report linked to one brief revision or a candidate report linked to one draft version" ;
+    sh:property [ sh:path ugv:checkedAt ; sh:minCount 1 ; sh:maxCount 1 ;
+                  sh:datatype xsd:dateTime ] ;
+    sh:property [ sh:path ugv:containsResult ; sh:minCount 1 ; sh:node v:Result ;
+                  sh:message "A report must contain at least one well-formed result" ] ;
+    sh:property [ sh:path [ sh:inversePath ugv:resultOf ] ; sh:equals ugv:containsResult ;
+                  sh:message "Every result that names this report must be contained in it" ] .
+
+v:IntakeReport a sh:NodeShape ;
+    sh:class ugv:IntakeValidationReport ;
+    sh:property [ sh:path ugv:checkedBriefRevision ; sh:minCount 1 ; sh:maxCount 1 ;
+                  sh:nodeKind sh:IRI ] ;
+    sh:property [ sh:path [ sh:inversePath ugv:hasIntakeReport ] ;
+                  sh:equals ugv:checkedBriefRevision ] ;
+    sh:property [ sh:path ugv:checkedVersion ; sh:maxCount 0 ] .
+
+v:CandidateReport a sh:NodeShape ;
+    sh:class ugv:CandidateValidationReport ;
+    sh:property [ sh:path ugv:checkedVersion ; sh:minCount 1 ; sh:maxCount 1 ;
+                  sh:nodeKind sh:IRI ] ;
+    sh:property [ sh:path [ sh:inversePath ugv:hasCandidateReport ] ;
+                  sh:equals ugv:checkedVersion ] ;
+    sh:property [ sh:path ugv:checkedBriefRevision ; sh:maxCount 0 ] .
+
+v:Result a sh:NodeShape ;
+    sh:class ugv:ValidationResult ;
+    sh:property [ sh:path ugv:resultOf ; sh:minCount 1 ; sh:maxCount 1 ;
+                  sh:message "A result must link back to exactly one report" ] ;
+    sh:property [ sh:path [ sh:inversePath ugv:containsResult ] ;
+                  sh:equals ugv:resultOf ;
+                  sh:message "A result's resultOf must match the report that contains it" ] ;
+    sh:property [ sh:path ugv:checkName ; sh:minCount 1 ; sh:maxCount 1 ; sh:minLength 1 ] ;
+    sh:property [ sh:path ugv:outcome ; sh:minCount 1 ; sh:maxCount 1 ;
+                  sh:in ( "pass" "violation" "error" "unresolved" ) ] .
+
+v:MissingField a sh:NodeShape ;
+    sh:targetClass ugv:MissingFieldResult ;
+    sh:property [ sh:path ugv:unmetRequirement ; sh:minCount 1 ; sh:class ugv:CompletenessRequirement ] ;
+    sh:property [ sh:path ugv:affectedSubject ; sh:minCount 1 ; sh:nodeKind sh:IRI ] .
