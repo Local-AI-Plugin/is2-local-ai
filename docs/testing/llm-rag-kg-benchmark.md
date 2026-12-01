@@ -25,7 +25,9 @@ From the repository root, use the Python environment with both the [RAG](../../s
 python models/evaluate_rag_kg.py --model qwen3.5:2b-q4_K_M
 ```
 
-The runner sends all eight prompts to the same Ollama endpoint with the same model, instructions, temperature, seed, and completion budget. It routes enabled sources directly and performs live retrieval independently in each applicable response. Set `OLLAMA_URL` or `--server` for a different Ollama endpoint and `FUSEKI_URL` for a different Fuseki dataset endpoint.
+The runner sends all eight prompts to the same Ollama endpoint with the same model, instructions, temperature, seed, and completion budget. It routes enabled sources directly and performs live retrieval independently in each applicable response.
+
+The system instructions in `SYSTEM` are the same in every arm. They explain what each source is: documents are search results that state doctrine and may include unrelated passages, and graph rows are the candidate's recorded checks, with `verdict` the report's overall verdict, not the result of that row's check. They don't say which criterion the checks address; working that out is part of the test. Answers use five labelled lines (criterion, status, deciding finding, overall validity, missing evidence) in at most 200 words, so they fit in the 512-token budget. A disabled source is left out of the user message rather than sent as an empty list. Graph row fields are always sent in the same order, so live and pinned runs give the same prompt for the same rows. The run record's `prompt_version` identifies the prompt; don't compare scores across prompt versions. Version 1 (the original prompt, used in the [first NPU run](NPU-Qwen2B-RAG-KG-Benchmark.md)) had no source descriptions or answer format and sent empty lists. Set `OLLAMA_URL` or `--server` for a different Ollama endpoint and `FUSEKI_URL` for a different Fuseki dataset endpoint.
 
 | Arm | Supplied evidence | What it can support |
 | --- | --- | --- |
