@@ -427,7 +427,7 @@ def main():
     ap.add_argument('--context', type=int, default=16384, help='max_context_len')
     ap.add_argument('--max-new-tokens', type=int, default=4096,
                     help='Init-time cap; each request sets its own (num_predict).')
-    ap.add_argument('--presence-penalty', type=float, default=1.5,
+    ap.add_argument('--presence-penalty', type=float, default=0, # changed from 1.5 to 0
                     help='Default when a request does not set one (qwen3.5 Modelfile value).')
     ap.add_argument('--repeat-penalty', type=float, default=1.0)
     ap.add_argument('--cpu-mask', type=lambda s: int(s, 0), default=BIG_CORES)
