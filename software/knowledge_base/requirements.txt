@@ -7,3 +7,7 @@ json5==0.17.3
 soundfile==0.14.0  # imported by qwen-agent 0.0.34 but not declared as a dependency
 tqdm>=4.66,<5  # imported by qwen-agent 0.0.34 but not declared as a dependency
 python-dateutil>=2.8,<3  # imported by qwen-agent 0.0.34 but not declared as a dependency
+
+# Civilian equipment inspection planner
+unified-planning==1.3.0
+up-aries==0.5.0

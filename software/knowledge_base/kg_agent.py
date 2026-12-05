@@ -13,6 +13,7 @@ import time
 import json5
 from qwen_agent.agents import Assistant
 from qwen_agent.tools.base import BaseTool, register_tool
+from inspection_planner_tool import GenerateCOACandidate
 from kg_validation_tool import ValidateKGInput
 
 from kg_query import (QUERIES, check_llm, compact, compact_iri, final_content, llm_config,
@@ -31,6 +32,10 @@ SYSTEM_MESSAGE = (
     "answer. If the results are empty or a detail is missing, say so."
     " For a validation request with inline RDF, use validate_kg_input with the supplied "
     "record IRI and intake profile. Explain the returned findings without inventing input."
+    " For inspection mission candidate generation, call generate_coa_candidate with "
+    "the supplied brief revision and vehicle state snapshot IRIs. Explain its status, "
+    "steps, evidence, unresolved checks and validation reports. A feasible candidate "
+    "is ready for human review."
 )
 
 
@@ -68,7 +73,8 @@ class QueryKG(BaseTool):
 
 
 def make_bot():
-    return Assistant(llm=llm_config(), function_list=["query_kg", ValidateKGInput.name],
+    return Assistant(llm=llm_config(),
+                     function_list=["query_kg", ValidateKGInput.name, GenerateCOACandidate.name],
                      system_message=SYSTEM_MESSAGE)
 
 

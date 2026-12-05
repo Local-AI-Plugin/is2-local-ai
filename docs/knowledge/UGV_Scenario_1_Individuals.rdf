@@ -11,6 +11,7 @@
   <owl:NamedIndividual rdf:about="#AssessAlpha">
     <rdf:type rdf:resource="https://example.org/is2/ugv-mission-planning#AssessmentObjective"/>
     <ugv:desiredCondition rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Environmental observation recorded for Alpha.</ugv:desiredCondition>
+    <ugv:objectiveArea rdf:resource="#Alpha"/>
   </owl:NamedIndividual>
   <owl:NamedIndividual rdf:about="#Bravo">
     <rdf:type rdf:resource="https://example.org/is2/ugv-mission-planning#InspectionArea"/>
@@ -19,6 +20,7 @@
   <owl:NamedIndividual rdf:about="#AssessBravo">
     <rdf:type rdf:resource="https://example.org/is2/ugv-mission-planning#AssessmentObjective"/>
     <ugv:desiredCondition rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Environmental observation recorded for Bravo.</ugv:desiredCondition>
+    <ugv:objectiveArea rdf:resource="#Bravo"/>
   </owl:NamedIndividual>
   <owl:NamedIndividual rdf:about="#ObserveAreaTask">
     <rdf:type rdf:resource="https://example.org/is2/ugv-mission-planning#Task"/>

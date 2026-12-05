@@ -69,6 +69,15 @@ def put_graph(iri, data, content_type="text/turtle"):
     _send_graph("PUT", iri, data, content_type)
 
 
+def get_graph(iri=None):
+    """Read one graph in a single Graph Store request (None reads the default graph)."""
+    params = {"default": ""} if iri is None else {"graph": iri}
+    response = requests.get(BASE + "/data", params=params,
+                            headers={"Accept": "text/turtle"}, timeout=(3, 30))
+    response.raise_for_status()
+    return Graph().parse(data=response.text, format="turtle")
+
+
 def post_graph(iri, data, content_type="text/turtle"):
     """Add triples to a graph, keeping what is already there."""
     _send_graph("POST", iri, data, content_type)
