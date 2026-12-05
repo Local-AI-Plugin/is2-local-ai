@@ -34,13 +34,16 @@ def make_report(stage, validation, readiness=()):
     graph.add((report, checked, record))
     graph.add((record, backlink, report))
     graph.add((report, UGV.checkedAt, Literal(datetime.now(timezone.utc))))
-    graph.add((report, UGV.checkCoverage, Literal(f"{stage} input structure")))
+    coverage = [f"{stage} input structure"]
+    coverage.extend(dict.fromkeys(result.get("check_name", "Readiness") for result in readiness))
+    graph.add((report, UGV.checkCoverage, Literal(", ".join(coverage))))
     status = validation["status"]
     findings = validation["findings"] or [{"message": validation.get("error", "Input conforms")}]
     entries = [(stage.capitalize() + " structure",
                 {"conforms": "pass", "violations": "violation", "error": "error"}[status], finding)
                for finding in findings]
-    entries.extend(("Readiness", result["outcome"], result) for result in readiness)
+    entries.extend((result.get("check_name", "Readiness"), result["outcome"], result)
+                   for result in readiness)
     for index, (name, outcome, finding) in enumerate(entries, 1):
         result = URIRef(f"{report}#{index}")
         graph.add((report, UGV.containsResult, result))

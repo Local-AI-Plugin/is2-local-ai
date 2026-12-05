@@ -207,6 +207,13 @@
     <rdfs:range rdf:resource="#AssessmentObjective"/>
   </owl:ObjectProperty>
 
+  <owl:ObjectProperty rdf:about="#objectiveArea">
+    <rdfs:label>objective area</rdfs:label>
+    <rdfs:comment>The inspection area that an assessment objective requires to be observed.</rdfs:comment>
+    <rdfs:domain rdf:resource="#AssessmentObjective"/>
+    <rdfs:range rdf:resource="#InspectionArea"/>
+  </owl:ObjectProperty>
+
   <owl:ObjectProperty rdf:about="#assignsTask">
     <rdfs:domain rdf:resource="#Mission"/>
     <rdfs:range rdf:resource="#Task"/>

@@ -67,12 +67,28 @@ Data: `docs/knowledge/UGV_Mission_Planning_Ontology.rdf` (classes, restrictions)
 Both are needed, because Fuseki does not follow the Scenario file's `owl:imports`.
 
 ```bash
-python load_kg.py      # REPLACES the kg dataset's default graph with both RDF/XML files
+python load_kg.py      # REPLACES the schema and Scenario 1 staging graphs (see below)
 python kg_smoke.py     # no LLM: expected CQ1.1 rows, name resolution, input rejection
 ```
 
-CQ queries have no `GRAPH`/`FROM`, so they read the **default graph**. The demo named graphs
-used by `client.py`/`smoke.py` are separate and untouched.
+#### Graphs
+
+The default graph is not used. Each graph holds data at one stage of the workflow:
+
+| Graph | Holds | Written by |
+|---|---|---|
+| `urn:is2:graph:schema` | The ontology | `load_kg.py` |
+| `urn:is2:graph:staging:<name>` | One self-contained submission: briefs, missions, objectives, areas, tasks, vehicle profile and snapshot, plus their intake reports | `load_kg.py` (Scenario 1 is `staging:scenario-1`), intake check |
+| `<draft version IRI>` | One draft COA version, its plan, the input it was planned from, and its candidate report | Planner |
+| `urn:is2:graph:drafts` | Index of draft versions: staging graph, mission, review status | Planner |
+| `urn:is2:graph:active` | Approved data only: the staging graph and the approved draft | Planner `decide` |
+
+The saved CQ queries have no `GRAPH`/`FROM`. `kg_query.py` sends the schema and Scenario 1
+staging graphs as the query's default graph (`default-graph-uri`), set by `CQ_GRAPHS`.
+The demo graphs used by `client.py`/`smoke.py` are separate and untouched.
+
+A dataset loaded by an older `load_kg.py` has both files in the default graph. Run
+`python load_kg.py --drop-default` once to load the named graphs and empty it.
 
 ### Test 1: can Qwen explain known graph results?
 
@@ -125,8 +141,8 @@ question, use `software/runtime/ask.py` (see [software/README.md](../README.md))
 
 - Fuseki runs no OWL reasoner. CQs that depend on entailments must encode them, as the
   `owl:hasValue` UNION branch in CQ1.1 does.
-- Future work: move mission data into named staging/active mission graphs for revisions and
-  approval. `load_kg.py --graph IRI` already loads into a named graph, and queries would add `FROM <IRI>`.
+- Graph writes are separate requests with no transaction across graphs. Run one writer at a time.
+
 ## Local inspection input validation
 
 `kg_checks.check_intake` takes the submitted graph, the exact brief
@@ -164,3 +180,83 @@ root after installing the knowledge-base requirements.
 ```shell
 python -m unittest discover -s software/knowledge_base -p test_kg_validation.py -v
 ```
+
+### Inspection mission planner (Scenario 1)
+
+The planner finds the staging graph that contains the brief revision and reads it
+with the schema graph, so load them first. It needs `unified-planning` and `up-aries`
+from `requirements.txt`.
+
+```sh
+S1=https://example.org/is2/ugv-mission-planning/scenario-1
+python load_kg.py
+python inspection_planner.py generate "$S1#BriefA_R1" "$S1#Snapshot1030"
+python kg_agent.py "Generate an inspection candidate for brief $S1#BriefA_R1 and snapshot $S1#Snapshot1030"
+```
+
+Inputs come from the graph:
+
+- **Mission:** the one mission `ugv:documentedBy` the brief revision.
+- **Areas to observe:** each mission objective's `ugv:objectiveArea`.
+- **Tasks:** the mission's assigned tasks. The task that `ugv:supportsObjective`
+  the objectives is the observation task. The other is the movement task.
+- **Starting state:** each Boolean `ugv:StateCondition` the tasks need, through
+  prerequisites or capability readiness, compared with the snapshot reading
+  that has the same `ugv:subject` and `ugv:property`. The vehicle's platform must
+  also support each required capability.
+- **Start and finish:** `Staging`, the exercise assumption in Scenario 1.
+
+Generation runs the intake check first. It checks the six brief categories
+and requires a single active completion deadline, then appends that report to
+the staging graph.
+`BriefAB_R1` (missing terrain) and `BriefAB_R2` (conflicting deadlines) return
+`blocked`. Other outcomes:
+
+| Status | Meaning |
+|---|---|
+| `feasible` | Aries found a plan that validates. The response has the steps, evidence, and the draft and report IDs. |
+| `blocked` | An intake finding, or a missing objective area or snapshot reading. |
+| `infeasible` | A needed condition is false in the snapshot, or the platform lacks a capability. Aries does not run. |
+| `unresolved` | The solver result was inconclusive. |
+
+Each draft is saved with its candidate report in its own graph named by the
+draft ID, and listed in the drafts index as `pending`. Steps are `ugv:PlannedMovement` and `ugv:PlannedObservation`
+records linked by `ugv:dependsOn`. The draft also pins the mission, tasks,
+conditions and snapshot it was planned from. Energy is not modeled. The
+completion deadline is reported as `unresolved` because there are no duration
+estimates.
+
+To test a review edit, pass a returned draft ID and the edited steps. The
+revision is checked against the input pinned with the earlier draft, even if
+the staging graph has changed since. Skipping the observation makes the
+candidate invalid:
+
+```sh
+python inspection_planner.py revise CANDIDATE_VERSION_IRI "move Staging Alpha" "move Alpha Staging"
+```
+
+A reviewer then approves or rejects a pending version:
+
+```sh
+python inspection_planner.py decide CANDIDATE_VERSION_IRI approved --by "Reviewer name"
+python -m unittest test_inspection_planner -v
+```
+
+Every decision is recorded as a `ugv:ApprovalDecision` in the draft graph and the
+index. Approval also copies into the active graph:
+
+- the whole staging graph, and
+- the draft's own records: COA, version, plan, steps, candidate report and decision.
+
+The draft's pinned input is not copied, because the staging graph already holds
+those facts. Approval is refused when the candidate report has a `violation` or
+`error`, or when the staging graph no longer matches the pinned input. In that
+case, generate a new draft.
+
+The Scenario 1 staging graph holds both missions and the hand-written COAs, so
+approving one Scenario 1 draft copies all of them into the active graph. A real
+submission would hold one brief package.
+
+The application can call `generate()`, `revise()` and `decide()` on
+`InspectionPlanner` directly. The Qwen tool exposes generation only, so approval
+stays a human step.
