@@ -17,9 +17,16 @@ from pathlib import Path
 
 from rdflib import Literal
 
-from client import ROOT, query
+from client import ROOT, SCENARIO_1_STAGING, SCHEMA_GRAPH, query as run_sparql
 
 QUERIES = ROOT / "queries"
+# Saved CQ queries have no FROM clauses. They read the ontology and the Scenario 1
+# submission merged as one default graph.
+CQ_GRAPHS = (SCHEMA_GRAPH, SCENARIO_1_STAGING)
+
+
+def query(sparql):
+    return run_sparql(sparql, default_graphs=CQ_GRAPHS)
 LOG = ROOT / "logs" / "kg_runs.jsonl"
 DEFAULT_MODEL = "qwen3:4b-instruct-2507-q4_K_M"  # same default as software/rag/rag.py
 

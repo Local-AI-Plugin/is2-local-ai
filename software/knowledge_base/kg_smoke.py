@@ -1,10 +1,11 @@
 """Checks for the UGV KG query path against Fuseki. No LLM needed.
 
-Reloads the default graph from docs/knowledge/*.rdf first.
+Reloads the schema and Scenario 1 staging graphs from docs/knowledge/*.rdf first.
 """
 import json
 
 from kg_query import QUERIES, build_query, compact, run_query, same_rows
+from client import SCENARIO_1_STAGING
 from load_kg import load, triple_count
 
 
@@ -16,8 +17,8 @@ def raises(exc, fn, *args, **kwargs):
     raise AssertionError(f"{fn.__name__}{args}{kwargs} did not raise {exc.__name__}")
 
 
-count = load()
-assert count > 1000, count
+count = load()[SCENARIO_1_STAGING]
+assert count > 500, count  # Scenario 1 alone; the ontology is in the schema graph
 
 expected = json.loads((QUERIES / "cq1_1.expected.json").read_text(encoding="utf-8"))
 
@@ -48,6 +49,6 @@ raises(ValueError, run_query, "drop_everything")              # unknown query_id
 sparql, _ = build_query("cq1_1", task="ObserveAreaTask")
 assert "{{" not in sparql and "UNDEF" in sparql
 
-assert triple_count() == count  # nothing above changed the data
+assert triple_count(SCENARIO_1_STAGING) == count  # nothing above changed the data
 print(f"PASS: {count} triples loaded, CQ1.1 expected rows, name resolution, "
       "UNDEF mission, empty result, input rejection")

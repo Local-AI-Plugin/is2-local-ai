@@ -67,12 +67,28 @@ Data: `docs/knowledge/UGV_Mission_Planning_Ontology.rdf` (classes, restrictions)
 Both are needed, because Fuseki does not follow the Scenario file's `owl:imports`.
 
 ```bash
-python load_kg.py      # REPLACES the kg dataset's default graph with both RDF/XML files
+python load_kg.py      # REPLACES the schema and Scenario 1 staging graphs (see below)
 python kg_smoke.py     # no LLM: expected CQ1.1 rows, name resolution, input rejection
 ```
 
-CQ queries have no `GRAPH`/`FROM`, so they read the **default graph**. The demo named graphs
-used by `client.py`/`smoke.py` are separate and untouched.
+#### Graphs
+
+The default graph is not used. Each graph holds data at one stage of the workflow:
+
+| Graph | Holds | Written by |
+|---|---|---|
+| `urn:is2:graph:schema` | The ontology | `load_kg.py` |
+| `urn:is2:graph:staging:<name>` | One self-contained submission: briefs, missions, objectives, areas, tasks, vehicle profile and snapshot, plus their intake reports | `load_kg.py` (Scenario 1 is `staging:scenario-1`) |
+
+`client.py` also names the graphs for the review workflow: one graph per draft COA
+version, a `urn:is2:graph:drafts` index, and `urn:is2:graph:active` for approved data.
+
+The saved CQ queries have no `GRAPH`/`FROM`. `kg_query.py` sends the schema and Scenario 1
+staging graphs as the query's default graph (`default-graph-uri`), set by `CQ_GRAPHS`.
+The demo graphs used by `client.py`/`smoke.py` are separate and untouched.
+
+A dataset loaded by an older `load_kg.py` has both files in the default graph. Run
+`python load_kg.py --drop-default` once to load the named graphs and empty it.
 
 ### Test 1: can Qwen explain known graph results?
 
@@ -125,8 +141,8 @@ question, use `software/runtime/ask.py` (see [software/README.md](../README.md))
 
 - Fuseki runs no OWL reasoner. CQs that depend on entailments must encode them, as the
   `owl:hasValue` UNION branch in CQ1.1 does.
-- Future work: move mission data into named staging/active mission graphs for revisions and
-  approval. `load_kg.py --graph IRI` already loads into a named graph, and queries would add `FROM <IRI>`.
+- Graph writes are separate requests with no transaction across graphs. Run one writer at a time.
+
 ## Local inspection input validation
 
 `kg_checks.check_intake` takes the submitted graph, the exact brief
