@@ -1,0 +1,139 @@
+{
+  "timestamp_utc": "20261206T180910Z",
+  "namespace": "eval-20261206T180910Z",
+  "store": "memory",
+  "model": "qwen3.5:2b-q4_K_M",
+  "ollama_version": "0.40.3",
+  "model_digest": "1e2d21a4f03ab9e4a9c1976a4b7e88f21de61d65f2c5485d8fde8942be73f1e7",
+  "prompt": "v3",
+  "results": [
+    {
+      "case": "BriefABProse_R2",
+      "held_out": false,
+      "graph": "urn:is2:graph:staging:eval-20261206T180910Z:BRIEF-AlphaBravoProse:r2",
+      "brief": "urn:is2:brief:eval-20261206T180910Z:BRIEF-AlphaBravoProse:r2",
+      "document_sha256": "ab50dceeb74b022cfb4f02a92ad04c3ede5f09e8b971e96be83c86e0f6f81bcc",
+      "prompt_version": "v3",
+      "prompt_sha256": "a429eb35a1c6f24e519b19fca4688adecaa401dc7305f55006cae9f234ef6f39",
+      "model": "qwen3.5:2b-q4_K_M",
+      "request": {
+        "backend": "ollama /api/chat",
+        "server": "http://127.0.0.1:11434",
+        "model": "qwen3.5:2b-q4_K_M",
+        "options": {
+          "temperature": 0,
+          "seed": 42,
+          "num_ctx": 4096,
+          "num_predict": 1024
+        },
+        "think": false,
+        "format": "Pydantic JSON schema"
+      },
+      "seconds": 59.54,
+      "usage": {
+        "total_duration": 59532387860,
+        "load_duration": 4194749,
+        "prompt_eval_count": 1002,
+        "prompt_eval_cached_count": 0,
+        "prompt_eval_duration": 22037600000,
+        "eval_count": 367,
+        "eval_duration": 37381837000
+      },
+      "finish_reason": "stop",
+      "thinking_present": false,
+      "raw_output": "{\n  \"sentences\": [\n    {\n      \"paragraph\": 1,\n      \"evidence\": \"Rover01 departs from staging at 10:45 UTC on 26 November 2026, carrying its inspection camera.\",\n      \"fields\": [\"support\"],\n      \"deadline\": \"\"\n    },\n    {\n      \"paragraph\": 2,\n      \"evidence\": \"It is to survey inspection areas Alpha and Bravo, in that order, and finish back at staging.\",\n      \"fields\": [\"objectives\"],\n      \"deadline\": \"\"\n    },\n    {\n      \"paragraph\": 3,\n      \"evidence\": \"No opposing forces or threats are expected on the site.\",\n      \"fields\": [\"enemyActivity\"],\n      \"deadline\": \"\"\n    },\n    {\n      \"paragraph\": 4,\n      \"evidence\": \"Gravel paths connect the areas, and the marked surfaces at both areas are level.\",\n      \"fields\": [\"terrain\"],\n      \"deadline\": \"\"\n    },\n    {\n      \"paragraph\": 5,\n      \"evidence\": \"The site remains closed to the public for the whole exercise.\",\n      \"fields\": [\"civilInfrastructure\"],\n      \"deadline\": \"\"\n    },\n    {\n      \"paragraph\": 6,\n      \"evidence\": \"The rover has to be back at staging no later than 12:00 UTC on 26 November 2026.\",\n      \"fields\": [\"missionCompletionDeadline\"],\n      \"deadline\": \"12:00 UTC on 26 November 2026\"\n    }\n  ]\n}",
+      "verification": {
+        "accepted": [
+          {
+            "field": "objectives",
+            "paragraph": 2,
+            "evidence": "It is to survey inspection areas Alpha and Bravo, in that order, and finish back at staging.",
+            "value": "It is to survey inspection areas Alpha and Bravo, in that order, and finish back at staging.",
+            "model_evidence": "It is to survey inspection areas Alpha and Bravo, in that order, and finish back at staging.",
+            "model_value": "It is to survey inspection areas Alpha and Bravo, in that order, and finish back at staging."
+          },
+          {
+            "field": "enemyActivity",
+            "paragraph": 3,
+            "evidence": "No opposing forces or threats are expected on the site.",
+            "value": "No opposing forces or threats are expected on the site.",
+            "model_evidence": "No opposing forces or threats are expected on the site.",
+            "model_value": "No opposing forces or threats are expected on the site."
+          },
+          {
+            "field": "terrain",
+            "paragraph": 4,
+            "evidence": "Gravel paths connect the areas, and the marked surfaces at both areas are level.",
+            "value": "Gravel paths connect the areas, and the marked surfaces at both areas are level.",
+            "model_evidence": "Gravel paths connect the areas, and the marked surfaces at both areas are level.",
+            "model_value": "Gravel paths connect the areas, and the marked surfaces at both areas are level."
+          },
+          {
+            "field": "support",
+            "paragraph": 1,
+            "evidence": "Rover01 departs from staging at 10:45 UTC on 26 November 2026, carrying its inspection camera.",
+            "value": "Rover01 departs from staging at 10:45 UTC on 26 November 2026, carrying its inspection camera.",
+            "model_evidence": "Rover01 departs from staging at 10:45 UTC on 26 November 2026, carrying its inspection camera.",
+            "model_value": "Rover01 departs from staging at 10:45 UTC on 26 November 2026, carrying its inspection camera."
+          },
+          {
+            "field": "missionCompletionDeadline",
+            "paragraph": 6,
+            "evidence": "The rover has to be back at staging no later than 12:00 UTC on 26 November 2026.",
+            "value": "12:00 UTC on 26 November 2026",
+            "model_evidence": "The rover has to be back at staging no later than 12:00 UTC on 26 November 2026.",
+            "model_value": "12:00 UTC on 26 November 2026"
+          },
+          {
+            "field": "civilInfrastructure",
+            "paragraph": 5,
+            "evidence": "The site remains closed to the public for the whole exercise.",
+            "value": "The site remains closed to the public for the whole exercise.",
+            "model_evidence": "The site remains closed to the public for the whole exercise.",
+            "model_value": "The site remains closed to the public for the whole exercise."
+          }
+        ],
+        "rejected": [],
+        "schema_errors": [],
+        "duplicates": 0
+      },
+      "coverage": {
+        "uncited_sentences": [],
+        "model_unassigned": []
+      },
+      "committed": {
+        "committed": true,
+        "assertions": [
+          "urn:is2:assertion:11ffb4fbdfbc9972b4f297819e795589",
+          "urn:is2:assertion:36a1e5c927cfb1be974b7588d05419df",
+          "urn:is2:assertion:3ecf66338d23417c58cd9c2744c7f967",
+          "urn:is2:assertion:8ca3dfd79f41818f0682190f0aff0957",
+          "urn:is2:assertion:b39082cd05462c554deffd1c2712f798",
+          "urn:is2:assertion:d1a85acc04f7dcf364dd6d6af27dd997"
+        ],
+        "clarifications": [],
+        "run": "urn:is2:brief:eval-20261206T180910Z:BRIEF-AlphaBravoProse:r2:extraction:a429eb35a1c6"
+      },
+      "assertions_in_rdf": 6,
+      "intake": {
+        "status": "conforms",
+        "findings": []
+      },
+      "score": {
+        "correct": 6,
+        "expected": 6,
+        "missing": 0,
+        "extra": 0,
+        "misclassified": 0,
+        "incorrect_source": 0,
+        "wrong_value": 0,
+        "allowed_extra": 0,
+        "findings": []
+      },
+      "checks": {
+        "mission data graph empty at start": true,
+        "intake status": true
+      }
+    }
+  ]
+}

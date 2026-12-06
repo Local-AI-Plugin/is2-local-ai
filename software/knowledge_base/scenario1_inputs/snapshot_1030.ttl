@@ -1,0 +1,22 @@
+# Pre-mission state snapshot for Rover01 at 10:30 UTC (local input, identified by its
+# file hash). The energy reading is mocked and is not used by the planner.
+@prefix ugv: <https://example.org/is2/ugv-mission-planning#> .
+@prefix s1: <https://example.org/is2/ugv-mission-planning/scenario-1#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+s1:Snapshot1030 a ugv:VehicleStateSnapshot ;
+    ugv:snapshotOf s1:Rover01 ;
+    ugv:recordedAt "2026-11-26T10:30:00+00:00"^^xsd:dateTime ;
+    ugv:containsReading s1:CameraReady1030, s1:EnergyAvailable1030 .
+
+s1:CameraReady1030 a ugv:ObservedStateValue ;
+    ugv:readingOf s1:Snapshot1030 ;
+    ugv:observedValue true ;
+    ugv:property "https://example.org/is2/ugv-mission-planning/scenario-1#availability"^^xsd:anyURI ;
+    ugv:subject "https://example.org/is2/ugv-mission-planning/scenario-1#Camera01"^^xsd:anyURI .
+
+s1:EnergyAvailable1030 a ugv:ObservedStateValue ;
+    ugv:readingOf s1:Snapshot1030 ;
+    ugv:observedValue 100.0 ;
+    ugv:property "https://example.org/is2/ugv-mission-planning/scenario-1#availableEnergyWh"^^xsd:anyURI ;
+    ugv:subject "https://example.org/is2/ugv-mission-planning/scenario-1#Rover01"^^xsd:anyURI .

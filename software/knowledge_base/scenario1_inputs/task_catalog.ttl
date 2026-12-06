@@ -1,0 +1,33 @@
+# Reusable task specifications (preloaded reference data). Mission-specific links
+# (assignsTask, supportsObjective) are added by the mission builder, not stored here.
+# b:taskRole tells the builder which task observes an area and which moves the vehicle.
+@prefix ugv: <https://example.org/is2/ugv-mission-planning#> .
+@prefix s1: <https://example.org/is2/ugv-mission-planning/scenario-1#> .
+@prefix b: <urn:is2:brief-intake:> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+s1:MoveTask a ugv:Task ;
+    ugv:taskName "Move between inspection locations"^^xsd:string ;
+    b:taskRole "movement" .
+
+s1:ObserveAreaTask a ugv:Task ;
+    ugv:taskName "Observe an inspection area"^^xsd:string ;
+    ugv:hasPrerequisite s1:PreCameraAvailable ;
+    ugv:hasRequirement s1:ReqCameraObservation ;
+    b:taskRole "observation" .
+
+s1:PreCameraAvailable a ugv:Prerequisite ;
+    ugv:requiresState s1:CameraAvailableAtObservation .
+
+s1:ReqCameraObservation a ugv:CapabilityRequirement ;
+    ugv:hasReadinessCondition s1:CameraAvailableAtObservation ;
+    ugv:requiresCapability s1:CameraObservation .
+
+s1:CameraAvailableAtObservation a ugv:StateCondition ;
+    ugv:applicableTime "At observation start"^^xsd:string ;
+    ugv:property "https://example.org/is2/ugv-mission-planning/scenario-1#availability"^^xsd:anyURI ;
+    ugv:requiredValue true ;
+    ugv:subject "https://example.org/is2/ugv-mission-planning/scenario-1#Camera01"^^xsd:anyURI .
+
+s1:CameraObservation a ugv:Capability ;
+    ugv:capabilityName "Camera observation"^^xsd:string .

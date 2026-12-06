@@ -260,3 +260,104 @@ submission would hold one brief package.
 The application can call `generate()`, `revise()` and `decide()` on
 `InspectionPlanner` directly. The Qwen tool exposes generation only, so approval
 stays a human step.
+
+## Brief extraction (Scenario 1)
+
+Local Qwen3.5-2B reads an uploaded mission brief and fills the six METT-TC brief
+fields the intake check requires. Every extracted record is verified against the
+parsed document before it becomes RDF. Results with the local model, the prompt
+comparison and exported reports are in
+[docs/testing/brief-extraction-results.md](../../docs/testing/brief-extraction-results.md).
+
+| File | Role |
+|---|---|
+| `brief_documents.py` | Parse TXT, text PDF or DOCX once into passages with stable paragraph IDs, headings and original locators. Unreadable input raises `UnreadableBrief`. |
+| `brief_fields.py` | The six fields (shared with the planner's `INTAKE_FIELDS`), the Pydantic response schemas, and the property coverage table for every ontology property. |
+| `brief_extraction.py` | Prompts v1–v3, the Ollama call (structured output, thinking off, temperature 0, seed 42), evidence verification and deadline typing. |
+| `brief_rdf.py` | Revision registration and the deterministic RDF adapter. |
+| `brief_index.py` | One local RAG index per brief revision. |
+| `brief_mission.py` | Mission records derived from verified assertions and the local inputs in `scenario1_inputs/`. |
+| `brief_reports.py` | `intake-report.md`, `coa.md` and `candidate-report.md`, rendered from stored graphs. |
+| `brief_pipeline.py` | LangGraph orchestration from upload to export. |
+| `brief_eval.py` | Evaluation against the Scenario 1 individuals and hand-checked keys. |
+| `briefs/` | Test briefs and `cases.json` (upload metadata and answer keys). |
+
+### What Qwen produces, and what it does not
+
+Qwen chooses which sentence belongs to which field, the paragraph it came from and,
+for the deadline, the copied date and time. Everything else has another producer:
+the brief ID, revision and mission come from upload metadata; field-to-class and
+field-to-factor mapping, datatypes, source locations, status and IRIs come from the
+adapter; areas, tasks, vehicle and snapshot come from local inputs. `python
+brief_eval.py coverage` prints the table for every ontology property, and a test
+checks that it covers the ontology exactly.
+
+Verification rejects any record whose evidence is not one or more whole sentences
+of the paragraph it cites (dropped words, a heading, the wrong paragraph), or whose
+value is not copied from that evidence. The stored evidence and string values are
+the source text, not the model's copy. A deadline becomes `xsd:dateTime` only with
+an explicit date, time and UTC zone. Otherwise it is stored as a string with status
+`needsClarification`, so intake reports the deadline as missing.
+
+### Prompts
+
+| Version | Shape | Notes |
+|---|---|---|
+| v1 | Six-field JSON | The handoff prompt, verbatim. Baseline. |
+| v2 | Six-field JSON | Field definitions with inclusion and exclusion cues, numbered rules, one worked example on an unrelated brief. |
+| v3 | Sentence-first | The brief as `## Paragraph n: Heading` headers with one sentence per line. The model returns every sentence in order with the fields it fits (a constrained enum) and the copied deadline words; `regroup()` turns that into the six fields. |
+| v4 (default) | Sentence-first | v3 plus the optional `missionStartTime` field and copied `start` words, so start and departure times are not read as deadlines. |
+
+The prompt, worked example and schema are fixed for every revision and are hashed
+into each extraction record. The worked examples describe an unrelated harbour
+inspection, so no Scenario 1 content is in the prompt.
+
+### Start times
+
+From v4, start and departure times are extracted as `missionStartTime`: a
+`ugv:TimeAndDeadlinesAssertion` with an `xsd:dateTime` value, like the deadline. It is
+optional: intake does not require it, and as a different field it cannot conflict with
+the completion deadline. The planner does not use it yet (no durations are modeled).
+v1–v3 are kept unchanged, and a test pins their fingerprints to the recorded results.
+
+### Revisions and graphs
+
+Each uploaded revision is registered in its own staging graph,
+`urn:is2:graph:staging:<namespace>:<briefId>:r<revision>`, with its document hash,
+passages, extraction run, assertions and, after staging, the local inputs and
+derived mission records. Uploading the same revision again with the same file is a
+retry and writes nothing. The same revision with a changed file raises
+`RevisionConflict`: give it a new revision number. The new revision records which
+earlier revisions it supersedes, and those stay unchanged and inspectable.
+
+### Evaluate extraction (Milestone 1)
+
+```sh
+python brief_eval.py run                  # all cases, fresh graphs, prompt v3, Fuseki
+python brief_eval.py run BriefA_R1 --prompt v1
+python brief_eval.py run --store memory   # no Fuseki
+python brief_eval.py isolation            # edited revision, retrieval scope, retry, conflict
+python -m unittest test_brief_extraction test_brief_pipeline -v
+```
+
+Each case starts with an empty mission data graph (checked). Only the ontology is
+loaded into the schema graph; the Scenario 1 individuals are read only when the
+results are compared. Runs append to `logs/brief_eval.jsonl`.
+
+### Run the pipeline (Milestone 2)
+
+```sh
+python brief_pipeline.py briefs/BriefA_R1.txt --brief-id BRIEF-Alpha --revision 1 \
+    --mission-id MissionAlpha --label BriefA_R1
+```
+
+The planner's `generate()` runs intake once. Blocked intake exports
+`intake-report.md` and ends. A draft also exports `coa.md` and
+`candidate-report.md` (sequence validation, candidate SHACL result and unresolved
+findings from one version-specific report). Reports go to `exports/<run>/`.
+Approval and promotion stay separate: `inspection_planner.py decide`.
+
+Run the same command again with the same `--thread` to resume an interrupted run
+from its last checkpoint (`logs/pipeline_checkpoints.sqlite`). Re-running a
+completed revision reuses its records instead of writing new ones. `--sequential`
+runs the same nodes without LangGraph.

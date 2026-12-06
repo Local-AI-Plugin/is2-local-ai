@@ -1,0 +1,13 @@
+Document revision: BriefAProse_R1
+
+The controlled site is closed to public traffic, so no members of the public will be near the work.
+
+Rover01 is available for this task, together with its inspection camera.
+
+The rover will observe inspection area Alpha and then come back to the staging point.
+
+All work has to be finished no later than 12:00 UTC on 26 November 2026.
+
+The exercise does not model any enemy activity.
+
+All marked inspection surfaces are flat and level.

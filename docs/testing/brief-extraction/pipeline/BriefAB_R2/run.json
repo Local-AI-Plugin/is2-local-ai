@@ -1,0 +1,32 @@
+{
+  "file": "software\\knowledge_base\\briefs\\BriefAB_R2.txt",
+  "brief_id": "BRIEF-AlphaBravo",
+  "revision": "2",
+  "mission_id": "MissionAlphaBravo",
+  "label": "BriefAB_R2",
+  "snapshot": "https://example.org/is2/ugv-mission-planning/scenario-1#Snapshot1030",
+  "namespace": "demo3",
+  "model": "qwen3.5:2b-q4_K_M",
+  "prompt": "v4",
+  "run_id": "demo3-BriefAB_R2",
+  "revision_iri": "urn:is2:brief:demo3:BRIEF-AlphaBravo:r2",
+  "staging_graph": "urn:is2:graph:staging:demo3:BRIEF-AlphaBravo:r2",
+  "document_sha256": "16d6892d32927449cbc8ce93307d97624361402f53ff09b6b24b5dd7ef10aa3f",
+  "index": "software\\rag\\data\\briefs\\12661181c9960f38eb41fe10",
+  "extraction_file": "software\\knowledge_base\\logs\\pipeline\\demo3-BriefAB_R2\\extraction.json",
+  "resumed": [],
+  "assertions": 7,
+  "builder_findings": [
+    {
+      "kind": "deadline_conflict",
+      "message": "Active deadline assertions disagree; no planning constraint was derived. Intake reports the conflict.",
+      "blocking": false,
+      "sources": [
+        "BriefAB_R2, paragraph 5",
+        "BriefAB_R2, paragraph 7"
+      ]
+    }
+  ],
+  "intake_report_id": "urn:uuid:b422db98-14c0-45d8-8997-c61f19d37a4a",
+  "status": "blocked"
+}

@@ -1,0 +1,9 @@
+Document revision: BriefABProse_R1
+
+The run starts at 10:30 UTC on 26 November 2026. Rover01 must observe inspection areas Alpha and Bravo and then return to staging.
+
+Both areas are on a controlled site that is closed to public traffic. The marked inspection surfaces at Alpha and Bravo are level.
+
+The exercise models no enemy activity.
+
+Rover01 and its inspection camera are available for the observations. The whole mission has to be finished by 12:00 UTC on 26 November 2026.
