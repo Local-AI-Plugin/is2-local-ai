@@ -1,0 +1,11 @@
+Document revision: BriefAProse_R2
+
+Nobody from the public may enter the controlled site during the exercise. No hostile actors are part of this scenario.
+
+Rover01 is ready to deploy with its inspection camera working.
+
+Its task is to record an environmental observation at inspection area Alpha. Afterwards it must drive back to staging.
+
+The vehicle will be switched on at 10:15 UTC on 26 November 2026. Everything must be done by 2026-11-26T12:00:00Z.
+
+The marked inspection surfaces are level, and no rain is forecast.

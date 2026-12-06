@@ -1,0 +1,98 @@
+{
+  "_comment": "Upload metadata and answer keys for brief extraction evaluation. key 'individuals' scores against docs/knowledge/UGV_Scenario_1_Individuals.rdf (matched by briefId and revision). Other keys were written and checked by hand: field, paragraph, value; deadlines are UTC timestamps. 'allowed' lists entries that are not required but are not errors. held_out_for names the prompt version a case was written for and kept from while tuning. missionStartTime entries are scored only for prompts that have that field (v4 on). None of this file is visible to the extractor.",
+  "BriefA_R1": {
+    "file": "BriefA_R1.txt", "brief_id": "BRIEF-Alpha", "revision": "1", "label": "BriefA_R1",
+    "mission_id": "MissionAlpha", "key": "individuals",
+    "expect": {"intake": "conforms"}
+  },
+  "BriefAB_R1": {
+    "file": "BriefAB_R1.txt", "brief_id": "BRIEF-AlphaBravo", "revision": "1", "label": "BriefAB_R1",
+    "mission_id": "MissionAlphaBravo", "key": "individuals",
+    "expect": {"intake": "violations", "missing_fields": ["terrain"]}
+  },
+  "BriefAB_R2": {
+    "file": "BriefAB_R2.txt", "brief_id": "BRIEF-AlphaBravo", "revision": "2", "label": "BriefAB_R2",
+    "mission_id": "MissionAlphaBravo", "key": "individuals",
+    "expect": {"intake": "violations", "conflicts": 1}
+  },
+  "BriefAB_R3": {
+    "file": "BriefAB_R3.txt", "brief_id": "BRIEF-AlphaBravo", "revision": "3", "label": "BriefAB_R3",
+    "mission_id": "MissionAlphaBravo", "key": "individuals",
+    "expect": {"intake": "conforms"}
+  },
+  "BriefA_R2": {
+    "file": "BriefA_R2.txt", "brief_id": "BRIEF-Alpha", "revision": "2", "label": "BriefA_R2",
+    "mission_id": "MissionAlpha",
+    "key": [
+      ["objectives", 1, "Observe Alpha and return to staging."],
+      ["enemyActivity", 2, "No enemy activity is modeled."],
+      ["terrain", 3, "Marked inspection surfaces are level."],
+      ["support", 4, "Rover01 and its inspection camera are available."],
+      ["missionCompletionDeadline", 5, "2026-11-26T11:30:00+00:00"],
+      ["civilInfrastructure", 6, "The controlled site is closed to public traffic."]
+    ],
+    "expect": {"intake": "conforms"}
+  },
+  "BriefAProse_R1": {
+    "file": "BriefAProse_R1.txt", "brief_id": "BRIEF-AlphaProse", "revision": "1", "label": "BriefAProse_R1",
+    "mission_id": "MissionAlpha",
+    "key": [
+      ["civilInfrastructure", 1, "The controlled site is closed to public traffic, so no members of the public will be near the work."],
+      ["support", 2, "Rover01 is available for this task, together with its inspection camera."],
+      ["objectives", 3, "The rover will observe inspection area Alpha and then come back to the staging point."],
+      ["missionCompletionDeadline", 4, "2026-11-26T12:00:00+00:00"],
+      ["enemyActivity", 5, "The exercise does not model any enemy activity."],
+      ["terrain", 6, "All marked inspection surfaces are flat and level."]
+    ],
+    "expect": {"intake": "conforms"}
+  },
+  "BriefABProse_R1": {
+    "file": "BriefABProse_R1.txt", "brief_id": "BRIEF-AlphaBravoProse", "revision": "1", "label": "BriefABProse_R1",
+    "mission_id": "MissionAlphaBravo",
+    "key": [
+      ["objectives", 1, "Rover01 must observe inspection areas Alpha and Bravo and then return to staging."],
+      ["civilInfrastructure", 2, "Both areas are on a controlled site that is closed to public traffic."],
+      ["terrain", 2, "The marked inspection surfaces at Alpha and Bravo are level."],
+      ["enemyActivity", 3, "The exercise models no enemy activity."],
+      ["support", 4, "Rover01 and its inspection camera are available for the observations."],
+      ["missionCompletionDeadline", 4, "2026-11-26T12:00:00+00:00"],
+      ["missionStartTime", 1, "2026-11-26T10:30:00+00:00"]
+    ],
+    "allowed": [
+      ["support", 1, "Rover01 must observe inspection areas Alpha and Bravo and then return to staging."]
+    ],
+    "expect": {"intake": "conforms"}
+  },
+  "BriefAProse_R2": {
+    "file": "BriefAProse_R2.txt", "brief_id": "BRIEF-AlphaProse", "revision": "2", "label": "BriefAProse_R2",
+    "mission_id": "MissionAlpha", "held_out_for": "v3",
+    "key": [
+      ["civilInfrastructure", 1, "Nobody from the public may enter the controlled site during the exercise."],
+      ["enemyActivity", 1, "No hostile actors are part of this scenario."],
+      ["support", 2, "Rover01 is ready to deploy with its inspection camera working."],
+      ["objectives", 3, "Its task is to record an environmental observation at inspection area Alpha."],
+      ["objectives", 3, "Afterwards it must drive back to staging."],
+      ["missionCompletionDeadline", 4, "2026-11-26T12:00:00+00:00"],
+      ["missionStartTime", 4, "2026-11-26T10:15:00+00:00"],
+      ["terrain", 5, "The marked inspection surfaces are level, and no rain is forecast."]
+    ],
+    "expect": {"intake": "conforms"}
+  },
+  "BriefABProse_R2": {
+    "file": "BriefABProse_R2.txt", "brief_id": "BRIEF-AlphaBravoProse", "revision": "2", "label": "BriefABProse_R2",
+    "mission_id": "MissionAlphaBravo", "held_out_for": "v4",
+    "key": [
+      ["missionStartTime", 1, "2026-11-26T10:45:00+00:00"],
+      ["support", 1, "Rover01 departs from staging at 10:45 UTC on 26 November 2026, carrying its inspection camera."],
+      ["objectives", 2, "It is to survey inspection areas Alpha and Bravo, in that order, and finish back at staging."],
+      ["enemyActivity", 3, "No opposing forces or threats are expected on the site."],
+      ["terrain", 4, "Gravel paths connect the areas, and the marked surfaces at both areas are level."],
+      ["civilInfrastructure", 5, "The site remains closed to the public for the whole exercise."],
+      ["missionCompletionDeadline", 6, "2026-11-26T12:00:00+00:00"]
+    ],
+    "allowed": [
+      ["objectives", 6, "The rover has to be back at staging no later than 12:00 UTC on 26 November 2026."]
+    ],
+    "expect": {"intake": "conforms"}
+  }
+}

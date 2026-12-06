@@ -1,0 +1,286 @@
+### briefs/BriefA_R1.txt --brief-id BRIEF-Alpha --revision 1 --mission-id MissionAlpha --label BriefA_R1 --namespace demo3 --run-id demo3-BriefA_R1 --thread demo3-A-R1
+{
+  "brief_id": "BRIEF-Alpha",
+  "revision": "1",
+  "mission_id": "MissionAlpha",
+  "label": "BriefA_R1",
+  "snapshot": "https://example.org/is2/ugv-mission-planning/scenario-1#Snapshot1030",
+  "namespace": "demo3",
+  "model": "qwen3.5:2b-q4_K_M",
+  "prompt": "v4",
+  "run_id": "demo3-BriefA_R1",
+  "revision_iri": "urn:is2:brief:demo3:BRIEF-Alpha:r1",
+  "staging_graph": "urn:is2:graph:staging:demo3:BRIEF-Alpha:r1",
+  "document_sha256": "acdd664b2ef737dfb3e379ed309729cd263bb374b796d77af60669eb305f02fb",
+  "index": "software\\rag\\data\\briefs\\6c9fc2431f9df3cd06b7c772",
+  "extraction_file": "software\\knowledge_base\\logs\\pipeline\\demo3-BriefA_R1\\extraction.json",
+  "resumed": [],
+  "assertions": 6,
+  "builder_findings": [],
+  "intake_report_id": "urn:uuid:3cca5d6d-d2fb-42c8-a736-35bd92449ef4",
+  "candidate_version_id": "urn:uuid:bd680e57-4f6e-4cec-92db-bbb9eefd3e4a",
+  "candidate_report_id": "urn:uuid:f50f895b-9fa4-4f34-85d7-3bc2c1bd3b95",
+  "status": "feasible",
+  "exports": [
+    "software\\knowledge_base\\exports\\demo3-BriefA_R1\\intake-report.md",
+    "software\\knowledge_base\\exports\\demo3-BriefA_R1\\coa.md",
+    "software\\knowledge_base\\exports\\demo3-BriefA_R1\\candidate-report.md",
+    "software\\knowledge_base\\exports\\demo3-BriefA_R1\\run.json"
+  ],
+  "completed": [
+    "upload",
+    "index",
+    "extract",
+    "verify",
+    "stage",
+    "generate",
+    "export"
+  ]
+}
+exit=0
+### briefs/BriefAB_R1.txt --brief-id BRIEF-AlphaBravo --revision 1 --mission-id MissionAlphaBravo --label BriefAB_R1 --namespace demo3 --run-id demo3-BriefAB_R1 --thread demo3-AB-R1
+{
+  "brief_id": "BRIEF-AlphaBravo",
+  "revision": "1",
+  "mission_id": "MissionAlphaBravo",
+  "label": "BriefAB_R1",
+  "snapshot": "https://example.org/is2/ugv-mission-planning/scenario-1#Snapshot1030",
+  "namespace": "demo3",
+  "model": "qwen3.5:2b-q4_K_M",
+  "prompt": "v4",
+  "run_id": "demo3-BriefAB_R1",
+  "revision_iri": "urn:is2:brief:demo3:BRIEF-AlphaBravo:r1",
+  "staging_graph": "urn:is2:graph:staging:demo3:BRIEF-AlphaBravo:r1",
+  "document_sha256": "459dfd140cce4d52ad29eeb93c68bc022ac8893e1796fbcb482e6b6c65b38155",
+  "index": "software\\rag\\data\\briefs\\c667c4ea4a190a2c10a25163",
+  "extraction_file": "software\\knowledge_base\\logs\\pipeline\\demo3-BriefAB_R1\\extraction.json",
+  "resumed": [],
+  "assertions": 5,
+  "builder_findings": [],
+  "intake_report_id": "urn:uuid:d80cd684-04d6-4502-bf7c-8418594b1a13",
+  "status": "blocked",
+  "exports": [
+    "software\\knowledge_base\\exports\\demo3-BriefAB_R1\\intake-report.md",
+    "software\\knowledge_base\\exports\\demo3-BriefAB_R1\\run.json"
+  ],
+  "completed": [
+    "upload",
+    "index",
+    "extract",
+    "verify",
+    "stage",
+    "generate",
+    "export"
+  ]
+}
+exit=0
+### briefs/BriefAB_R2.txt --brief-id BRIEF-AlphaBravo --revision 2 --mission-id MissionAlphaBravo --label BriefAB_R2 --namespace demo3 --run-id demo3-BriefAB_R2 --thread demo3-AB-R2
+{
+  "brief_id": "BRIEF-AlphaBravo",
+  "revision": "2",
+  "mission_id": "MissionAlphaBravo",
+  "label": "BriefAB_R2",
+  "snapshot": "https://example.org/is2/ugv-mission-planning/scenario-1#Snapshot1030",
+  "namespace": "demo3",
+  "model": "qwen3.5:2b-q4_K_M",
+  "prompt": "v4",
+  "run_id": "demo3-BriefAB_R2",
+  "revision_iri": "urn:is2:brief:demo3:BRIEF-AlphaBravo:r2",
+  "staging_graph": "urn:is2:graph:staging:demo3:BRIEF-AlphaBravo:r2",
+  "document_sha256": "16d6892d32927449cbc8ce93307d97624361402f53ff09b6b24b5dd7ef10aa3f",
+  "index": "software\\rag\\data\\briefs\\12661181c9960f38eb41fe10",
+  "extraction_file": "software\\knowledge_base\\logs\\pipeline\\demo3-BriefAB_R2\\extraction.json",
+  "resumed": [],
+  "assertions": 7,
+  "builder_findings": [
+    {
+      "kind": "deadline_conflict",
+      "message": "Active deadline assertions disagree; no planning constraint was derived. Intake reports the conflict.",
+      "blocking": false,
+      "sources": [
+        "BriefAB_R2, paragraph 5",
+        "BriefAB_R2, paragraph 7"
+      ]
+    }
+  ],
+  "intake_report_id": "urn:uuid:b422db98-14c0-45d8-8997-c61f19d37a4a",
+  "status": "blocked",
+  "exports": [
+    "software\\knowledge_base\\exports\\demo3-BriefAB_R2\\intake-report.md",
+    "software\\knowledge_base\\exports\\demo3-BriefAB_R2\\run.json"
+  ],
+  "completed": [
+    "upload",
+    "index",
+    "extract",
+    "verify",
+    "stage",
+    "generate",
+    "export"
+  ]
+}
+exit=0
+### briefs/BriefAB_R3.txt --brief-id BRIEF-AlphaBravo --revision 3 --mission-id MissionAlphaBravo --label BriefAB_R3 --namespace demo3 --run-id demo3-BriefAB_R3 --thread demo3-AB-R3 --fail-at generate
+Traceback (most recent call last):
+  File "software\knowledge_base\brief_pipeline.py", line 366, in <module>
+    main()
+  File "software\knowledge_base\brief_pipeline.py", line 360, in main
+    state = app.invoke(initial_state(args), config)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<venv>\Lib\site-packages\langgraph\pregel\main.py", line 4025, in invoke
+    for chunk in self.stream(
+                 ^^^^^^^^^^^^
+  File "<venv>\Lib\site-packages\langgraph\pregel\main.py", line 3084, in stream
+    for _ in runner.tick(
+             ^^^^^^^^^^^^
+  File "<venv>\Lib\site-packages\langgraph\pregel\_runner.py", line 210, in tick
+    run_with_retry(
+  File "<venv>\Lib\site-packages\langgraph\pregel\_retry.py", line 637, in run_with_retry
+    return task.proc.invoke(task.input, config)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<venv>\Lib\site-packages\langgraph\_internal\_runnable.py", line 794, in invoke
+    input = context.run(step.invoke, input, config, **kwargs)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<venv>\Lib\site-packages\langgraph\_internal\_runnable.py", line 479, in invoke
+    ret = self.func(*args, **kwargs)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "software\knowledge_base\brief_pipeline.py", line 306, in <lambda>
+    graph.add_node(name, lambda state, fn=NODE_FUNCTIONS[name]: fn(state, deps))
+                                                                ^^^^^^^^^^^^^^^
+  File "software\knowledge_base\brief_pipeline.py", line 249, in generate
+    maybe_fail(deps, "generate")
+  File "software\knowledge_base\brief_pipeline.py", line 122, in maybe_fail
+    raise RuntimeError(f"Injected failure in {node}")
+RuntimeError: Injected failure in generate
+During task with name 'generate' and id 'c8ca268f-f302-7271-7e93-fe2ce6a87a48'
+exit=0
+SIZES {'BRIEF-Alpha:r1': 228, 'BRIEF-AlphaBravo:r1': 226, 'BRIEF-AlphaBravo:r2': 255, 'BRIEF-AlphaBravo:r3': 226} drafts_index 15
+### briefs/BriefAB_R3.txt --brief-id BRIEF-AlphaBravo --revision 3 --mission-id MissionAlphaBravo --label BriefAB_R3 --namespace demo3 --run-id demo3-BriefAB_R3 --thread demo3-AB-R3
+Resuming thread demo3-AB-R3 at ['generate']
+{
+  "brief_id": "BRIEF-AlphaBravo",
+  "revision": "3",
+  "mission_id": "MissionAlphaBravo",
+  "label": "BriefAB_R3",
+  "snapshot": "https://example.org/is2/ugv-mission-planning/scenario-1#Snapshot1030",
+  "namespace": "demo3",
+  "model": "qwen3.5:2b-q4_K_M",
+  "prompt": "v4",
+  "run_id": "demo3-BriefAB_R3",
+  "revision_iri": "urn:is2:brief:demo3:BRIEF-AlphaBravo:r3",
+  "staging_graph": "urn:is2:graph:staging:demo3:BRIEF-AlphaBravo:r3",
+  "document_sha256": "e93c91f6087c9cafc427da448402bcc1ee0241fe37c2fd98ae15feb484c5f0d0",
+  "index": "software\\rag\\data\\briefs\\023bed15e9922ddedc2f629f",
+  "extraction_file": "software\\knowledge_base\\logs\\pipeline\\demo3-BriefAB_R3\\extraction.json",
+  "resumed": [],
+  "assertions": 6,
+  "builder_findings": [],
+  "intake_report_id": "urn:uuid:dc08e557-dc8f-4ce7-a73d-4ff837f48db2",
+  "candidate_version_id": "urn:uuid:2fb7ce34-c9c1-4940-bb59-0f79f25e13de",
+  "candidate_report_id": "urn:uuid:21902493-e74e-4e9c-8355-e1346263b284",
+  "status": "feasible",
+  "exports": [
+    "software\\knowledge_base\\exports\\demo3-BriefAB_R3\\intake-report.md",
+    "software\\knowledge_base\\exports\\demo3-BriefAB_R3\\coa.md",
+    "software\\knowledge_base\\exports\\demo3-BriefAB_R3\\candidate-report.md",
+    "software\\knowledge_base\\exports\\demo3-BriefAB_R3\\run.json"
+  ],
+  "completed": [
+    "upload",
+    "index",
+    "extract",
+    "verify",
+    "stage",
+    "generate",
+    "export"
+  ]
+}
+exit=0
+SIZES {'BRIEF-Alpha:r1': 228, 'BRIEF-AlphaBravo:r1': 226, 'BRIEF-AlphaBravo:r2': 255, 'BRIEF-AlphaBravo:r3': 237} drafts_index 20
+### briefs/BriefA_R1.txt --brief-id BRIEF-Alpha --revision 1 --mission-id MissionAlpha --label BriefA_R1 --namespace demo3 --run-id demo3-BriefA_R1 --thread demo3-A-R1
+Thread demo3-A-R1 already completed; returning its state
+{
+  "brief_id": "BRIEF-Alpha",
+  "revision": "1",
+  "mission_id": "MissionAlpha",
+  "label": "BriefA_R1",
+  "snapshot": "https://example.org/is2/ugv-mission-planning/scenario-1#Snapshot1030",
+  "namespace": "demo3",
+  "model": "qwen3.5:2b-q4_K_M",
+  "prompt": "v4",
+  "run_id": "demo3-BriefA_R1",
+  "revision_iri": "urn:is2:brief:demo3:BRIEF-Alpha:r1",
+  "staging_graph": "urn:is2:graph:staging:demo3:BRIEF-Alpha:r1",
+  "document_sha256": "acdd664b2ef737dfb3e379ed309729cd263bb374b796d77af60669eb305f02fb",
+  "index": "software\\rag\\data\\briefs\\6c9fc2431f9df3cd06b7c772",
+  "extraction_file": "software\\knowledge_base\\logs\\pipeline\\demo3-BriefA_R1\\extraction.json",
+  "resumed": [],
+  "assertions": 6,
+  "builder_findings": [],
+  "intake_report_id": "urn:uuid:3cca5d6d-d2fb-42c8-a736-35bd92449ef4",
+  "candidate_version_id": "urn:uuid:bd680e57-4f6e-4cec-92db-bbb9eefd3e4a",
+  "candidate_report_id": "urn:uuid:f50f895b-9fa4-4f34-85d7-3bc2c1bd3b95",
+  "status": "feasible",
+  "exports": [
+    "software\\knowledge_base\\exports\\demo3-BriefA_R1\\intake-report.md",
+    "software\\knowledge_base\\exports\\demo3-BriefA_R1\\coa.md",
+    "software\\knowledge_base\\exports\\demo3-BriefA_R1\\candidate-report.md",
+    "software\\knowledge_base\\exports\\demo3-BriefA_R1\\run.json"
+  ],
+  "completed": [
+    "upload",
+    "index",
+    "extract",
+    "verify",
+    "stage",
+    "generate",
+    "export"
+  ]
+}
+exit=0
+### briefs/BriefA_R1.txt --brief-id BRIEF-Alpha --revision 1 --mission-id MissionAlpha --label BriefA_R1 --namespace demo3 --run-id demo3-BriefA_R1-rerun --thread demo3-A-R1-fresh
+{
+  "brief_id": "BRIEF-Alpha",
+  "revision": "1",
+  "mission_id": "MissionAlpha",
+  "label": "BriefA_R1",
+  "snapshot": "https://example.org/is2/ugv-mission-planning/scenario-1#Snapshot1030",
+  "namespace": "demo3",
+  "model": "qwen3.5:2b-q4_K_M",
+  "prompt": "v4",
+  "run_id": "demo3-BriefA_R1-rerun",
+  "revision_iri": "urn:is2:brief:demo3:BRIEF-Alpha:r1",
+  "staging_graph": "urn:is2:graph:staging:demo3:BRIEF-Alpha:r1",
+  "document_sha256": "acdd664b2ef737dfb3e379ed309729cd263bb374b796d77af60669eb305f02fb",
+  "index": "software\\rag\\data\\briefs\\6c9fc2431f9df3cd06b7c772",
+  "resumed": [
+    "upload",
+    "index",
+    "extract",
+    "derivation",
+    "generate"
+  ],
+  "assertions": 6,
+  "builder_findings": [],
+  "intake_report_id": "urn:uuid:3cca5d6d-d2fb-42c8-a736-35bd92449ef4",
+  "candidate_version_id": "urn:uuid:bd680e57-4f6e-4cec-92db-bbb9eefd3e4a",
+  "candidate_report_id": "urn:uuid:f50f895b-9fa4-4f34-85d7-3bc2c1bd3b95",
+  "status": "feasible",
+  "exports": [
+    "software\\knowledge_base\\exports\\demo3-BriefA_R1-rerun\\intake-report.md",
+    "software\\knowledge_base\\exports\\demo3-BriefA_R1-rerun\\coa.md",
+    "software\\knowledge_base\\exports\\demo3-BriefA_R1-rerun\\candidate-report.md",
+    "software\\knowledge_base\\exports\\demo3-BriefA_R1-rerun\\run.json"
+  ],
+  "completed": [
+    "upload",
+    "index",
+    "extract",
+    "verify",
+    "stage",
+    "generate",
+    "export"
+  ]
+}
+exit=0
+SIZES {'BRIEF-Alpha:r1': 228, 'BRIEF-AlphaBravo:r1': 226, 'BRIEF-AlphaBravo:r2': 255, 'BRIEF-AlphaBravo:r3': 237} drafts_index 20

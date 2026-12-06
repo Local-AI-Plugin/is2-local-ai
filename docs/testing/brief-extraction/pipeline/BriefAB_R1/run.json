@@ -1,0 +1,22 @@
+{
+  "file": "software\\knowledge_base\\briefs\\BriefAB_R1.txt",
+  "brief_id": "BRIEF-AlphaBravo",
+  "revision": "1",
+  "mission_id": "MissionAlphaBravo",
+  "label": "BriefAB_R1",
+  "snapshot": "https://example.org/is2/ugv-mission-planning/scenario-1#Snapshot1030",
+  "namespace": "demo3",
+  "model": "qwen3.5:2b-q4_K_M",
+  "prompt": "v4",
+  "run_id": "demo3-BriefAB_R1",
+  "revision_iri": "urn:is2:brief:demo3:BRIEF-AlphaBravo:r1",
+  "staging_graph": "urn:is2:graph:staging:demo3:BRIEF-AlphaBravo:r1",
+  "document_sha256": "459dfd140cce4d52ad29eeb93c68bc022ac8893e1796fbcb482e6b6c65b38155",
+  "index": "software\\rag\\data\\briefs\\c667c4ea4a190a2c10a25163",
+  "extraction_file": "software\\knowledge_base\\logs\\pipeline\\demo3-BriefAB_R1\\extraction.json",
+  "resumed": [],
+  "assertions": 5,
+  "builder_findings": [],
+  "intake_report_id": "urn:uuid:d80cd684-04d6-4502-bf7c-8418594b1a13",
+  "status": "blocked"
+}

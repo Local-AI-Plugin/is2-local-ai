@@ -1,0 +1,17 @@
+Scenario 1 — Mission brief
+Document revision: BriefAB_R1
+
+[1] Objective
+Observe Alpha and Bravo and return to staging.
+
+[2] Enemy activity
+No enemy activity is modeled.
+
+[4] Available support
+Rover01 and its inspection camera are available.
+
+[5] Completion deadline
+The mission must be complete by 2026-11-26T12:00:00Z.
+
+[6] Civilians and infrastructure
+The controlled site is closed to public traffic.
