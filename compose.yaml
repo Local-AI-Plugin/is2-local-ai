@@ -39,7 +39,7 @@ services:
 
   fuseki:
     build:
-      context: ./software/knowledge_base
+      context: ./software/knowledge_base/fuseki
       args:
         JENA_VERSION: "6.2.0"
     ports:

@@ -12,8 +12,8 @@ The [indexed doctrine key](../../software/rag/eval/doctrine_questions.json) iden
 
 | Candidate | Expected answer with both sources | Graph evidence |
 | --- | --- | --- |
-| `AlphaBravo_V2` | Feasibility is required for validity. The report leaves feasibility unresolved. Zero recorded violations do not establish a pass. Overall validity remains unestablished. | `Report_AB2` / `Time_AB2`. Missing return duration leaves completion time unknown and the deadline check unresolved. The other four checks pass. [Expected rows](../../software/knowledge_base/queries/cq1_6.expected.json) |
-| `Alpha_V1` | The report establishes modeled feasibility. Overall validity remains unestablished because the evidence does not establish the remaining doctrinal criteria. | `Report_A1` / `Time_A1`. Expected return at 11:20 UTC meets the 12:00 UTC deadline. All five checks pass. [Expected rows](../../software/knowledge_base/queries/cq1_5.expected.json) |
+| `AlphaBravo_V2` | Feasibility is required for validity. The report leaves feasibility unresolved. Zero recorded violations do not establish a pass. Overall validity remains unestablished. | `Report_AB2` / `Time_AB2`. Missing return duration leaves completion time unknown and the deadline check unresolved. The other four checks pass. [Expected rows](../../software/knowledge_base/kg/queries/cq1_6.expected.json) |
+| `Alpha_V1` | The report establishes modeled feasibility. Overall validity remains unestablished because the evidence does not establish the remaining doctrinal criteria. | `Report_A1` / `Time_A1`. Expected return at 11:20 UTC meets the 12:00 UTC deadline. All five checks pass. [Expected rows](../../software/knowledge_base/kg/queries/cq1_5.expected.json) |
 
 Both candidates use the same Scenario 1 graph and the `cq1_6` parameterized feasibility template. The pair measures grounding across two existing reports. Several candidate facts differ, so the result cannot isolate the effect of the duration alone. The query aggregates outcomes from prerecorded findings. Generating findings with pySHACL is a separate evaluation.
 

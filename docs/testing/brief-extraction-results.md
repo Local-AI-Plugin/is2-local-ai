@@ -58,7 +58,7 @@ Command: `python brief_eval.py run --prompt v4` (Fuseki, namespace `eval-2026120
 repeated with `--store memory`. Assertions are compared by revision, subject, field,
 factor, typed value, status and source; RDF identifiers are ignored. Reference cases are
 scored against the Scenario 1 individuals; the others against hand-checked keys in
-[briefs/cases.json](../../software/knowledge_base/briefs/cases.json).
+[data/briefs/cases.json](../../software/knowledge_base/data/briefs/cases.json).
 
 | Case | Key | Correct | Missing | Extra | Misclassified | Wrong source | Rejected | Intake | Seconds (run 1 / 2) |
 |---|---|---|---|---|---|---|---|---|---|

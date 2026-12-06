@@ -1,6 +1,26 @@
-# Local AI Plug-In: Jena/Fuseki starter
+# Local AI Plug-In: knowledge base
 
-Read `Implementation_Guide.md` for background, configuration, queries, reasoning choices, resource planning, and references.
+The UGV mission-planning knowledge graph (Apache Jena Fuseki), its validation,
+the Scenario 1 inspection planner and brief extraction.
+
+## Layout
+
+| Folder | Holds |
+|---|---|
+| `fuseki/` | Fuseki server image (`Dockerfile`) and dataset config (`config.ttl`) |
+| `kg/` | Fuseki client and graph names, `UGV` namespace, graph loader, competency-question queries (`queries/`), Qwen agent |
+| `validation/` | Local SHACL validation, intake/candidate/report checks, SHACL shapes (`shapes/`), agent tool |
+| `planner/` | Scenario 1 inspection planner (`inspection.py`) and its agent tool |
+| `briefs/` | Brief extraction pipeline: parsing, extraction, RDF, mission records, reports, evaluation |
+| `data/` | Test briefs with `cases.json`, and the Scenario 1 local inputs |
+| `starter/` | The original Jena starter demo (separate demo graphs) |
+| `tests/` | Unit tests and fixtures |
+| `logs/`, `exports/` | Run output (gitignored) |
+
+Run every command from this directory. Modules run as `python -m <package>.<module>`,
+so imports resolve from here. `python -m unittest` runs all tests.
+
+Read [docs/Jena_Fuseki_Implementation_Guide.md](../../docs/Jena_Fuseki_Implementation_Guide.md) for background, configuration, queries, reasoning choices, resource planning, and references.
 
 ## Native quick start
 
@@ -8,7 +28,7 @@ Read `Implementation_Guide.md` for background, configuration, queries, reasoning
 2. Open a terminal in this directory and start the server:
 
 ```bash
-java -Xms128m -Xmx512m -jar /YOUR/PATH/apache-jena-fuseki-6.2.0/fuseki-server.jar --config=config.ttl --localhost
+java -Xms128m -Xmx512m -jar /YOUR/PATH/apache-jena-fuseki-6.2.0/fuseki-server.jar --config=fuseki/config.ttl --localhost
 ```
 
 3. Keep that terminal running. In a second terminal here:
@@ -17,8 +37,8 @@ java -Xms128m -Xmx512m -jar /YOUR/PATH/apache-jena-fuseki-6.2.0/fuseki-server.ja
 python -m venv .venv
 source .venv/bin/activate
 python -m pip install -r requirements.txt
-python client.py
-python smoke.py
+python -m starter.demo
+python -m starter.smoke
 ```
 
 On Windows PowerShell activate with `.venv\Scripts\Activate.ps1` instead of `source`.
@@ -27,7 +47,7 @@ Open http://127.0.0.1:3030/ for the server UI. Wait for startup to finish before
 
 ## Docker alternative
 
-Fuseki is the `fuseki` service of the root stack (`compose.yaml` at the repo root, built from this directory's `Dockerfile`). From the repo root:
+Fuseki is the `fuseki` service of the root stack (`compose.yaml` at the repo root, built from `fuseki/Dockerfile`). From the repo root:
 
 ```bash
 docker compose up -d --build
@@ -49,7 +69,7 @@ It listens on `127.0.0.1:3030`, so the host-side client works as above. Inside t
 
 ## Optional agent
 
-Install `qwen-agent`, set `LOCAL_MODEL_NAME` to an existing locally served model ID and `LOCAL_MODEL_URL` to its OpenAI-compatible endpoint, then run `python agent.py`. No model is bundled, downloaded, or started here.
+Install `qwen-agent`, set `LOCAL_MODEL_NAME` to an existing locally served model ID and `LOCAL_MODEL_URL` to its OpenAI-compatible endpoint, then run `python -m starter.agent`. No model is bundled, downloaded, or started here.
 
 ## Validation performed
 
@@ -67,8 +87,8 @@ Data: `docs/knowledge/UGV_Mission_Planning_Ontology.rdf` (classes, restrictions)
 Both are needed, because Fuseki does not follow the Scenario file's `owl:imports`.
 
 ```bash
-python load_kg.py      # REPLACES the schema and Scenario 1 staging graphs (see below)
-python kg_smoke.py     # no LLM: expected CQ1.1 rows, name resolution, input rejection
+python -m kg.load      # REPLACES the schema and Scenario 1 staging graphs (see below)
+python -m kg.smoke     # no LLM: expected CQ1.1 rows, name resolution, input rejection
 ```
 
 #### Graphs
@@ -77,25 +97,25 @@ The default graph is not used. Each graph holds data at one stage of the workflo
 
 | Graph | Holds | Written by |
 |---|---|---|
-| `urn:is2:graph:schema` | The ontology | `load_kg.py` |
-| `urn:is2:graph:staging:<name>` | One self-contained submission: briefs, missions, objectives, areas, tasks, vehicle profile and snapshot, plus their intake reports | `load_kg.py` (Scenario 1 is `staging:scenario-1`), intake check |
+| `urn:is2:graph:schema` | The ontology | `kg/load.py` |
+| `urn:is2:graph:staging:<name>` | One self-contained submission: briefs, missions, objectives, areas, tasks, vehicle profile and snapshot, plus their intake reports | `kg/load.py` (Scenario 1 is `staging:scenario-1`), intake check |
 | `<draft version IRI>` | One draft COA version, its plan, the input it was planned from, and its candidate report | Planner |
 | `urn:is2:graph:drafts` | Index of draft versions: staging graph, mission, review status | Planner |
 | `urn:is2:graph:active` | Approved data only: the staging graph and the approved draft | Planner `decide` |
 
-The saved CQ queries have no `GRAPH`/`FROM`. `kg_query.py` sends the schema and Scenario 1
+The saved CQ queries have no `GRAPH`/`FROM`. `kg/query.py` sends the schema and Scenario 1
 staging graphs as the query's default graph (`default-graph-uri`), set by `CQ_GRAPHS`.
-The demo graphs used by `client.py`/`smoke.py` are separate and untouched.
+The demo graphs used by `starter/` are separate and untouched.
 
 A dataset loaded by an older `load_kg.py` has both files in the default graph. Run
-`python load_kg.py --drop-default` once to load the named graphs and empty it.
+`python -m kg.load --drop-default` once to load the named graphs and empty it.
 
 ### Test 1: can Qwen explain known graph results?
 
 ```bash
-python kg_query.py cq1_1 --rows-only   # rows + PASS/FAIL against queries/cq1_1.expected.json
-python kg_query.py cq1_1               # rows, then Qwen's answer from those rows only
-python kg_query.py cq1_1 --task "Observe an inspection area" --mission MissionAlphaBravo
+python -m kg.query cq1_1 --rows-only   # rows + PASS/FAIL against kg/queries/cq1_1.expected.json
+python -m kg.query cq1_1               # rows, then Qwen's answer from those rows only
+python -m kg.query cq1_1 --task "Observe an inspection area" --mission MissionAlphaBravo
 ```
 
 Check the rows before reading the answer. If the rows are wrong, the problem is the
@@ -104,11 +124,11 @@ graph or the query. If the rows are right but the answer is wrong, the problem i
 ### Test 2: can Qwen pick the right lookup?
 
 ```bash
-python kg_agent.py                     # scores queries/paraphrases.json
-python kg_agent.py "your question"
+python -m kg.agent                     # scores kg/queries/paraphrases.json
+python -m kg.agent "your question"
 ```
 
-`query_kg` takes a `query_id` (enum from `queries/registry.json`) plus entity names. The code
+`query_kg` takes a `query_id` (enum from `kg/queries/registry.json`) plus entity names. The code
 resolves each name to exactly one IRI of the expected class (local name or label, escaped
 literal) and fills the template's `{{param}}` with `<IRI>`, or `UNDEF` when omitted. Unknown
 or ambiguous names come back to the model with the known names.
@@ -117,7 +137,7 @@ Runs are appended to `logs/kg_runs.jsonl` (gitignored).
 
 ### Adding a CQ
 
-Put the working Protégé query in `queries/<id>.rq`, plus a `<id>_template.rq` with
+Put the working Protégé query in `kg/queries/<id>.rq`, plus a `<id>_template.rq` with
 `{{param}}` placeholders and `<id>.expected.json`. Then add an entry to `registry.json` and
 paraphrases to `paraphrases.json`.
 
@@ -129,8 +149,8 @@ first and exit with a clear message if Ollama or the model is missing. The root 
 service serves both the host (`127.0.0.1:11434`) and the `app` service, so either works:
 
 ```bash
-python kg_agent.py                                                     # host venv
-docker compose run --rm app software/knowledge_base/kg_agent.py        # from the repo root
+python -m kg.agent                       # host venv
+docker compose run --rm app -m kg.agent  # from the repo root
 ```
 
 Only one Ollama can use the `local-ai-models` volume at a time: stop the standalone
@@ -162,23 +182,23 @@ readiness conditions are marked unresolved pending an evidence assessment.
 
 Both checks also run `kg_checks.check_report` on the generated report and
 return its outcome as `report_integrity`. Persist the report only when that
-status is `conforms`. `report_shapes.ttl` requires exactly one
+status is `conforms`. `validation/shapes/report_shapes.ttl` requires exactly one
 `checkedBriefRevision` or `checkedVersion` link with its matching backlink, a
 `checkedAt` timestamp, at least one `containsResult`, and a `resultOf` backlink
 on every result.
 
 `kg_validation.validate_input` accepts an RDFLib graph or inline Turtle.
-It returns `conforms`, `violations`, or `error`. The `*_shapes.ttl` files are
+It returns `conforms`, `violations`, or `error`. The `validation/shapes/*_shapes.ttl` files are
 the shapes the code loads; the `*_shapes.rdf` files are RDF/XML copies. The
-`validate_kg_input` tool registered in `kg_agent.py` calls the same function
+`validate_kg_input` tool registered in `kg/agent.py` calls the same function
 with inline Turtle, a stage, an exact record IRI, and the applicable intake
 profile for intake checks.
 
-Run the civilian equipment-inspection acceptance tests from the repository
-root after installing the knowledge-base requirements.
+Run the civilian equipment-inspection acceptance tests from this directory
+after installing the knowledge-base requirements.
 
 ```shell
-python -m unittest discover -s software/knowledge_base -p test_kg_validation.py -v
+python -m unittest tests.test_kg_validation -v
 ```
 
 ### Inspection mission planner (Scenario 1)
@@ -189,9 +209,9 @@ from `requirements.txt`.
 
 ```sh
 S1=https://example.org/is2/ugv-mission-planning/scenario-1
-python load_kg.py
-python inspection_planner.py generate "$S1#BriefA_R1" "$S1#Snapshot1030"
-python kg_agent.py "Generate an inspection candidate for brief $S1#BriefA_R1 and snapshot $S1#Snapshot1030"
+python -m kg.load
+python -m planner.inspection generate "$S1#BriefA_R1" "$S1#Snapshot1030"
+python -m kg.agent "Generate an inspection candidate for brief $S1#BriefA_R1 and snapshot $S1#Snapshot1030"
 ```
 
 Inputs come from the graph:
@@ -232,14 +252,14 @@ the staging graph has changed since. Skipping the observation makes the
 candidate invalid:
 
 ```sh
-python inspection_planner.py revise CANDIDATE_VERSION_IRI "move Staging Alpha" "move Alpha Staging"
+python -m planner.inspection revise CANDIDATE_VERSION_IRI "move Staging Alpha" "move Alpha Staging"
 ```
 
 A reviewer then approves or rejects a pending version:
 
 ```sh
-python inspection_planner.py decide CANDIDATE_VERSION_IRI approved --by "Reviewer name"
-python -m unittest test_inspection_planner -v
+python -m planner.inspection decide CANDIDATE_VERSION_IRI approved --by "Reviewer name"
+python -m unittest tests.test_inspection_planner -v
 ```
 
 Every decision is recorded as a `ugv:ApprovalDecision` in the draft graph and the
@@ -271,16 +291,16 @@ comparison and exported reports are in
 
 | File | Role |
 |---|---|
-| `brief_documents.py` | Parse TXT, text PDF or DOCX once into passages with stable paragraph IDs, headings and original locators. Unreadable input raises `UnreadableBrief`. |
-| `brief_fields.py` | The six fields (shared with the planner's `INTAKE_FIELDS`), the Pydantic response schemas, and the property coverage table for every ontology property. |
-| `brief_extraction.py` | Prompts v1–v3, the Ollama call (structured output, thinking off, temperature 0, seed 42), evidence verification and deadline typing. |
-| `brief_rdf.py` | Revision registration and the deterministic RDF adapter. |
-| `brief_index.py` | One local RAG index per brief revision. |
-| `brief_mission.py` | Mission records derived from verified assertions and the local inputs in `scenario1_inputs/`. |
-| `brief_reports.py` | `intake-report.md`, `coa.md` and `candidate-report.md`, rendered from stored graphs. |
-| `brief_pipeline.py` | LangGraph orchestration from upload to export. |
-| `brief_eval.py` | Evaluation against the Scenario 1 individuals and hand-checked keys. |
-| `briefs/` | Test briefs and `cases.json` (upload metadata and answer keys). |
+| `briefs/documents.py` | Parse TXT, text PDF or DOCX once into passages with stable paragraph IDs, headings and original locators. Unreadable input raises `UnreadableBrief`. |
+| `briefs/fields.py` | The six fields (shared with the planner's `INTAKE_FIELDS`), the Pydantic response schemas, and the property coverage table for every ontology property. |
+| `briefs/extraction.py` | Prompts v1–v4, the Ollama call (structured output, thinking off, temperature 0, seed 42), evidence verification and deadline typing. |
+| `briefs/rdf.py` | Revision registration and the deterministic RDF adapter. |
+| `briefs/index.py` | One local RAG index per brief revision. |
+| `briefs/mission.py` | Mission records derived from verified assertions and the local inputs in `data/scenario1_inputs/`. |
+| `briefs/reports.py` | `intake-report.md`, `coa.md` and `candidate-report.md`, rendered from stored graphs. |
+| `briefs/pipeline.py` | LangGraph orchestration from upload to export. |
+| `briefs/evaluate.py` | Evaluation against the Scenario 1 individuals and hand-checked keys. |
+| `data/briefs/` | Test briefs and `cases.json` (upload metadata and answer keys). |
 
 ### What Qwen produces, and what it does not
 
@@ -288,8 +308,8 @@ Qwen chooses which sentence belongs to which field, the paragraph it came from a
 for the deadline, the copied date and time. Everything else has another producer:
 the brief ID, revision and mission come from upload metadata; field-to-class and
 field-to-factor mapping, datatypes, source locations, status and IRIs come from the
-adapter; areas, tasks, vehicle and snapshot come from local inputs. `python
-brief_eval.py coverage` prints the table for every ontology property, and a test
+adapter; areas, tasks, vehicle and snapshot come from local inputs. `python -m
+briefs.evaluate coverage` prints the table for every ontology property, and a test
 checks that it covers the ontology exactly.
 
 Verification rejects any record whose evidence is not one or more whole sentences
@@ -333,11 +353,11 @@ earlier revisions it supersedes, and those stay unchanged and inspectable.
 ### Evaluate extraction (Milestone 1)
 
 ```sh
-python brief_eval.py run                  # all cases, fresh graphs, prompt v3, Fuseki
-python brief_eval.py run BriefA_R1 --prompt v1
-python brief_eval.py run --store memory   # no Fuseki
-python brief_eval.py isolation            # edited revision, retrieval scope, retry, conflict
-python -m unittest test_brief_extraction test_brief_pipeline -v
+python -m briefs.evaluate run                  # all cases, fresh graphs, prompt v3, Fuseki
+python -m briefs.evaluate run BriefA_R1 --prompt v1
+python -m briefs.evaluate run --store memory   # no Fuseki
+python -m briefs.evaluate isolation            # edited revision, retrieval scope, retry, conflict
+python -m unittest tests.test_brief_extraction tests.test_brief_pipeline -v
 ```
 
 Each case starts with an empty mission data graph (checked). Only the ontology is
@@ -347,7 +367,7 @@ results are compared. Runs append to `logs/brief_eval.jsonl`.
 ### Run the pipeline (Milestone 2)
 
 ```sh
-python brief_pipeline.py briefs/BriefA_R1.txt --brief-id BRIEF-Alpha --revision 1 \
+python -m briefs.pipeline data/briefs/BriefA_R1.txt --brief-id BRIEF-Alpha --revision 1 \
     --mission-id MissionAlpha --label BriefA_R1
 ```
 
@@ -355,7 +375,7 @@ The planner's `generate()` runs intake once. Blocked intake exports
 `intake-report.md` and ends. A draft also exports `coa.md` and
 `candidate-report.md` (sequence validation, candidate SHACL result and unresolved
 findings from one version-specific report). Reports go to `exports/<run>/`.
-Approval and promotion stay separate: `inspection_planner.py decide`.
+Approval and promotion stay separate: `python -m planner.inspection decide`.
 
 Run the same command again with the same `--thread` to resume an interrupted run
 from its last checkpoint (`logs/pipeline_checkpoints.sqlite`). Re-running a
