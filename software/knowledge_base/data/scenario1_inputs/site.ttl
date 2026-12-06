@@ -1,0 +1,9 @@
+# Site vocabulary for the Scenario 1 controlled site (preloaded reference data).
+# Brief text links to these areas by areaId. Staging is the exercise start and finish.
+@prefix ugv: <https://example.org/is2/ugv-mission-planning#> .
+@prefix s1: <https://example.org/is2/ugv-mission-planning/scenario-1#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+s1:Staging a ugv:Location .
+s1:Alpha a ugv:InspectionArea ; ugv:areaId "Alpha"^^xsd:string .
+s1:Bravo a ugv:InspectionArea ; ugv:areaId "Bravo"^^xsd:string .

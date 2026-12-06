@@ -4,7 +4,7 @@ import os
 import json5
 from qwen_agent.agents import Assistant
 from qwen_agent.tools.base import BaseTool, register_tool
-from client import lookup_task
+from starter.demo import lookup_task
 
 
 @register_tool("lookup_task")

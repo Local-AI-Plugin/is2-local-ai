@@ -1,13 +1,17 @@
-"""Small trusted HTTP client. Do not expose update() as an agent tool."""
-import os
+"""Jena starter demo: demonstration graphs, SHACL publication and task lookup.
+
+Separate from the UGV mission-planning graphs. Bootstrap REPLACES the demo
+schema/staging/accepted/inferred graphs; use a disposable dataset.
+"""
 import re
 from pathlib import Path
 
 import requests
 from rdflib import Graph, Namespace
 
-BASE = os.environ.get("FUSEKI_URL", "http://127.0.0.1:3030/kg").rstrip("/")
-ROOT = Path(__file__).resolve().parent
+from kg.client import BASE, put_graph, query, update
+
+HERE = Path(__file__).resolve().parent
 NS = "https://example.org/local-ai/"
 SCHEMA = NS + "graph/schema"
 ACCEPTED = NS + "graph/accepted"
@@ -16,49 +20,10 @@ STAGING = NS + "graph/staging"
 SH = Namespace("http://www.w3.org/ns/shacl#")
 
 
-def query(sparql):
-    response = requests.post(
-        BASE + "/sparql", data={"query": sparql},
-        headers={"Accept": "application/sparql-results+json"}, timeout=(3, 10)
-    )
-    response.raise_for_status()
-    return response.json()
-
-
-def update(sparql):
-    response = requests.post(
-        BASE + "/update", data=sparql.encode(),
-        headers={"Content-Type": "application/sparql-update"}, timeout=(3, 10)
-    )
-    response.raise_for_status()
-
-
-def _send_graph(method, iri, data, content_type):
-    # iri=None targets the dataset's default graph (Graph Store Protocol ?default).
-    params = {"default": ""} if iri is None else {"graph": iri}
-    if isinstance(data, str):
-        data = data.encode()
-    response = requests.request(
-        method, BASE + "/data", params=params, data=data,
-        headers={"Content-Type": content_type}, timeout=(3, 30)
-    )
-    response.raise_for_status()
-
-
-def put_graph(iri, data, content_type="text/turtle"):
-    """Replace a graph's contents."""
-    _send_graph("PUT", iri, data, content_type)
-
-
-def post_graph(iri, data, content_type="text/turtle"):
-    """Add triples to a graph, keeping what is already there."""
-    _send_graph("POST", iri, data, content_type)
-
-
 def validate_graph(iri):
     response = requests.post(
         BASE + "/shacl", params={"graph": iri},
-        data=(ROOT / "shapes.ttl").read_bytes(),
+        data=(HERE / "shapes.ttl").read_bytes(),
         headers={"Content-Type": "text/turtle", "Accept": "text/turtle"},
         timeout=(3, 10)
     )
@@ -88,8 +53,8 @@ WHERE {{
 def load_demo():
     # This bootstrap REPLACES schema/staging/accepted/inferred demo graphs.
     # Single trusted writer; see guide for multi-writer transaction requirements.
-    put_graph(SCHEMA, (ROOT / "ontology.ttl").read_text())
-    put_graph(STAGING, (ROOT / "facts.ttl").read_text())
+    put_graph(SCHEMA, (HERE / "ontology.ttl").read_text())
+    put_graph(STAGING, (HERE / "facts.ttl").read_text())
     validate_graph(STAGING)
     update(classify_update())
 

@@ -59,8 +59,8 @@ docker compose run --rm app software/rag/download_models.py
 docker compose run --rm app software/rag/rag.py ingest
 
 # 5. KG: load the UGV ontology and Scenario 1 into Fuseki, then check it
-docker compose run --rm app software/knowledge_base/load_kg.py
-docker compose run --rm app software/knowledge_base/kg_smoke.py   # should print PASS
+docker compose run --rm app -m kg.load
+docker compose run --rm app -m kg.smoke   # should print PASS
 ```
 
 Steps 3–5 only need repeating when the inputs change: a new model, new documents, or a changed ontology. `software/rag/data/`, `software/rag/models/` and the logs folders are bind-mounted from your checkout and gitignored, so they persist between runs and are shared with host-venv runs.
@@ -87,13 +87,13 @@ docker compose run --rm app software/runtime/ask.py --mode rag+kg \
   --query-id cq1_1 --task "Observe an inspection area"
 ```
 
-- **KG modes need `--query-id`**, one of the queries in [`knowledge_base/queries/registry.json`](knowledge_base/queries/registry.json) (currently only `cq1_1`). `--task` and `--mission` narrow it to named entities. The question defaults to the query's wording; pass your own as the positional argument.
+- **KG modes need `--query-id`**, one of the queries in [`knowledge_base/kg/queries/registry.json`](knowledge_base/kg/queries/registry.json) (currently only `cq1_1`). `--task` and `--mission` narrow it to named entities. The question defaults to the query's wording; pass your own as the positional argument.
 - **Every mode sends identical model settings** (temperature 0, seed 42, same context size and output limit). Only the context changes, so answers are comparable.
 - **The output** is the answer, then the sources it was given (`[S1] file (page N)`, `[G1] row values`), then any warnings: invalid citations, truncation, or a full context window.
 - **Each run appends one JSON line to `software/runtime/logs/runs.jsonl`** with the mode, full prompt, evidence, answer, model digest, token counts and timings. Use it to compare modes side by side.
 - Options: `--k` (passages, default 5), `--context-size` (default 4096), `--model` (default `$LLM_MODEL`).
 
-Test questions with checked answers: [`rag/eval/doctrine_questions.json`](rag/eval/doctrine_questions.json) (documents) and [`knowledge_base/queries/paraphrases.json`](knowledge_base/queries/paraphrases.json) (graph).
+Test questions with checked answers: [`rag/eval/doctrine_questions.json`](rag/eval/doctrine_questions.json) (documents) and [`knowledge_base/kg/queries/paraphrases.json`](knowledge_base/kg/queries/paraphrases.json) (graph).
 
 ## Component tests
 
@@ -106,9 +106,9 @@ docker compose run --rm app software/rag/rag.py ask      "question"   # RAG answ
 docker compose run --rm app software/rag/rag.py baseline "question"   # LLM only
 
 # KG only
-docker compose run --rm app software/knowledge_base/kg_query.py cq1_1 --rows-only  # graph rows vs expected
-docker compose run --rm app software/knowledge_base/kg_query.py cq1_1              # rows + LLM answer
-docker compose run --rm app software/knowledge_base/kg_agent.py                    # LLM picks the query; scores paraphrases.json
+docker compose run --rm app -m kg.query cq1_1 --rows-only  # graph rows vs expected
+docker compose run --rm app -m kg.query cq1_1              # rows + LLM answer
+docker compose run --rm app -m kg.agent                    # LLM picks the query; scores paraphrases.json
 ```
 
 Details: [`rag/README.md`](rag/README.md), [`knowledge_base/README.md`](knowledge_base/README.md).
@@ -145,8 +145,8 @@ Ollama and Fuseki are published on `127.0.0.1`, so the same scripts work outside
 | Symptom | Fix |
 |---|---|
 | `up` fails: port 11434 already allocated | Another Ollama is running. Stop it (`docker stop local-ai-ollama`, or quit the Ollama desktop app) |
-| `error: no Fuseki at http://fuseki:3030/kg` | `docker compose up -d fuseki`, then `load_kg.py` if the graph is empty |
-| `kg_smoke.py` fails or KG rows are empty | Reload the graph: `docker compose run --rm app software/knowledge_base/load_kg.py` |
+| `error: no Fuseki at http://fuseki:3030/kg` | `docker compose up -d fuseki`, then `-m kg.load` if the graph is empty |
+| `kg.smoke` fails or KG rows are empty | Reload the graph: `docker compose run --rm app -m kg.load` |
 | `No tokenizer for <model>` | `download_models.py --model <tag> --skip-embedding` |
 | `Embedding model changed` / `Index/metadata mismatch` | `rag.py ingest` again |
 | Code changes not picked up | `docker compose build app`: scripts are baked into the image, only data/logs are mounted |

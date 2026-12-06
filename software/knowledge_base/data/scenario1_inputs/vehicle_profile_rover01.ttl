@@ -1,0 +1,11 @@
+# Local vehicle profile for Rover01 (local input, identified by its file hash).
+@prefix ugv: <https://example.org/is2/ugv-mission-planning#> .
+@prefix s1: <https://example.org/is2/ugv-mission-planning/scenario-1#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+s1:Rover01 a ugv:UGV ;
+    ugv:vehicleId "Rover01"^^xsd:string ;
+    ugv:hasConfiguration s1:InspectionPlatform .
+
+s1:InspectionPlatform a ugv:Platform ;
+    ugv:supportsCapability s1:CameraObservation .

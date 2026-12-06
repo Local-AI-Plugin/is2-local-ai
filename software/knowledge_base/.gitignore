@@ -4,3 +4,7 @@ run/
 
 # KG query run logs (kg_query.py / kg_agent.py)
 logs/
+exports/
+
+# Qwen-Agent document-parser work area
+workspace/

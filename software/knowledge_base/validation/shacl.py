@@ -7,9 +7,10 @@ from urllib.parse import urlsplit
 from pyshacl import validate
 from rdflib import BNode, Graph, Literal, Namespace, RDF, RDFS, SH, URIRef, XSD
 
-UGV = Namespace("https://example.org/is2/ugv-mission-planning#")
+from kg.namespaces import UGV
+
 V = Namespace("urn:is2:validation:")
-SHAPE_DIR = Path(__file__).resolve().parent
+SHAPE_DIR = Path(__file__).resolve().parent / "shapes"
 STAGES = {"intake": V.Intake, "candidate": V.Candidate, "report": V.Report}
 
 # Links followed from the submitted draft. Each link names the links followed from the

@@ -152,13 +152,13 @@ Extract the accompanying starter ZIP and open a terminal in its `jena-fuseki-sta
 ```bash
 java -Xms128m -Xmx512m \
   -jar /absolute/path/apache-jena-fuseki-6.2.0/fuseki-server.jar \
-  --config=config.ttl --localhost
+  --config=fuseki/config.ttl --localhost
 ```
 
 On Windows, the equivalent PowerShell command is:
 
 ```powershell
-java -Xms128m -Xmx512m -jar "C:\tools\apache-jena-fuseki-6.2.0\fuseki-server.jar" --config=config.ttl --localhost
+java -Xms128m -Xmx512m -jar "C:\tools\apache-jena-fuseki-6.2.0\fuseki-server.jar" --config=fuseki/config.ttl --localhost
 ```
 
 Run it from the starter directory so the relative database location is predictable. Keep this terminal running. In your browser, open `http://127.0.0.1:3030/`.
@@ -189,11 +189,11 @@ Then:
 
 ```bash
 python -m pip install -r requirements.txt
-python client.py
-python smoke.py
+python -m starter.demo
+python -m starter.smoke
 ```
 
-`client.py` and `smoke.py` **replace the four demonstration graphs**. Use a disposable dataset for these commands. They are bootstrap/verification utilities, not a general-purpose merge importer.
+`starter/demo.py` and `starter/smoke.py` **replace the four demonstration graphs**. Use a disposable dataset for these commands. They are bootstrap/verification utilities, not a general-purpose merge importer.
 
 The first output should contain two types for `task1`: `OfflineTask` and `Task`, together with its label, status, and evidence IRI. The smoke script checks successful loading and rejects intentionally invalid data.
 
@@ -504,7 +504,7 @@ A numerical extraction confidence is metadata about a process; do not treat it a
 
 ## 13. Qwen-Agent integration
 
-Qwen-Agent supports custom tools through `BaseTool` and registration, and can use a local OpenAI-compatible model endpoint. The included `agent.py` follows that integration pattern. [S19]
+Qwen-Agent supports custom tools through `BaseTool` and registration, and can use a local OpenAI-compatible model endpoint. The included `starter/agent.py` follows that integration pattern. [S19]
 
 The example tool is `lookup_task(task_id)`. The agent passes `task1`; the Python function validates that identifier, runs a fixed SPARQL template, and returns structured results. The agent does not supply raw query text.
 
@@ -532,7 +532,7 @@ Configure your existing local model server; its model name must match what that 
 ```bash
 export LOCAL_MODEL_NAME='YOUR_LOCAL_MODEL_ID'
 export LOCAL_MODEL_URL='http://127.0.0.1:8000/v1'
-python agent.py
+python -m starter.agent
 ```
 
 PowerShell:
@@ -540,7 +540,7 @@ PowerShell:
 ```powershell
 $env:LOCAL_MODEL_NAME = "YOUR_LOCAL_MODEL_ID"
 $env:LOCAL_MODEL_URL = "http://127.0.0.1:8000/v1"
-python agent.py
+python -m starter.agent
 ```
 
 The code does not download or start a model. The model backend must support your selected tool-calling setup. The live Qwen-Agent/model loop was not run for this deliverable.
@@ -659,16 +659,16 @@ A useful experiment compares the same task set across: model alone; model + stru
 
 | File | Purpose |
 |---|---|
-| `config.ttl` | TDB2-backed service, endpoints, query timeout |
-| `ontology.ttl` | Proposed minimal schema |
-| `facts.ttl` | Clearly synthetic demonstration facts |
-| `shapes.ttl` | Task record validation |
-| `client.py` | Loading, validation, publication, classification, task lookup |
-| `agent.py` | Optional Qwen-Agent wrapper |
+| `fuseki/config.ttl` | TDB2-backed service, endpoints, query timeout |
+| `starter/ontology.ttl` | Proposed minimal schema |
+| `starter/facts.ttl` | Clearly synthetic demonstration facts |
+| `starter/shapes.ttl` | Task record validation |
+| `kg/client.py`, `starter/demo.py` | HTTP client; demo loading, validation, publication, classification, task lookup |
+| `starter/agent.py` | Optional Qwen-Agent wrapper |
 | `requirements.txt` | Versions used for the Python graph client |
-| `Dockerfile` | Custom image from Apache Fuseki archive |
+| `fuseki/Dockerfile` | Custom image from Apache Fuseki archive |
 | `compose.yaml` | Local port mapping, persistent volumes, trial resource limits |
-| `smoke.py` | Integration checks using disposable demo graphs |
+| `starter/smoke.py` | Integration checks using disposable demo graphs |
 | `README.md` | Quick start and test scope |
 
 Verified here with Fuseki **6.2.0**, a Java **21** runtime, Requests **2.34.2**, and RDFLib **7.6.0**:

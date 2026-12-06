@@ -5,7 +5,7 @@ import json
 import json5
 from qwen_agent.tools.base import BaseTool, register_tool
 
-from kg_validation import FieldRule, validate_input
+from validation.shacl import FieldRule, validate_input
 
 
 @register_tool("validate_kg_input")

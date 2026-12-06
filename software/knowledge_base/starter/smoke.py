@@ -1,5 +1,6 @@
 """Integration checks against the disposable demo dataset."""
-from client import *
+from kg.client import put_graph, query
+from starter.demo import ACCEPTED, HERE, INFERRED, NS, STAGING, load_demo, lookup_task, validate_graph
 
 def ask(pattern):
     return query("PREFIX ex: <" + NS + "> ASK { " + pattern + " }")["boolean"]
@@ -15,7 +16,7 @@ try:
     raise AssertionError("Invalid identifier was not rejected")
 except ValueError:
     pass
-bad = (ROOT / "facts.ttl").read_text().replace('ex:status "open"', 'ex:status "invalid"')
+bad = (HERE / "facts.ttl").read_text().replace('ex:status "open"', 'ex:status "invalid"')
 put_graph(STAGING, bad)
 try:
     validate_graph(STAGING)
@@ -23,5 +24,5 @@ try:
 except ValueError:
     pass
 assert ask(f'GRAPH <{ACCEPTED}> {{ ex:task1 ex:status "open" }}')
-put_graph(STAGING, (ROOT / "facts.ttl").read_text())
+put_graph(STAGING, (HERE / "facts.ttl").read_text())
 print("PASS: loading, subclass closure, graph isolation, lookup, input validation, SHACL rejection")

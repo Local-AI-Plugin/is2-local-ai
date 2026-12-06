@@ -1,0 +1,13 @@
+Document revision: BriefABProse_R2
+
+Rover01 departs from staging at 10:45 UTC on 26 November 2026, carrying its inspection camera.
+
+It is to survey inspection areas Alpha and Bravo, in that order, and finish back at staging.
+
+No opposing forces or threats are expected on the site.
+
+Gravel paths connect the areas, and the marked surfaces at both areas are level.
+
+The site remains closed to the public for the whole exercise.
+
+The rover has to be back at staging no later than 12:00 UTC on 26 November 2026.

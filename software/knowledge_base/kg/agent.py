@@ -3,8 +3,8 @@ pick a registered competency query and name the entities. Our code validates
 the arguments, resolves names to IRIs and fills the SPARQL template; the model
 never writes SPARQL.
 
-    python kg_agent.py                       # score queries/paraphrases.json
-    python kg_agent.py "What does the observe task need on Mission Alpha?"
+    python -m kg.agent                       # score queries/paraphrases.json
+    python -m kg.agent "What does the observe task need on Mission Alpha?"
 """
 import argparse
 import json
@@ -13,9 +13,10 @@ import time
 import json5
 from qwen_agent.agents import Assistant
 from qwen_agent.tools.base import BaseTool, register_tool
-from kg_validation_tool import ValidateKGInput
+from planner.tool import GenerateCOACandidate
+from validation.tool import ValidateKGInput
 
-from kg_query import (QUERIES, check_llm, compact, compact_iri, final_content, llm_config,
+from kg.query import (QUERIES, check_llm, compact, compact_iri, final_content, llm_config,
                       load_registry, log_run, registry_entry, resolve, run_query)
 
 REGISTRY = load_registry()
@@ -31,6 +32,10 @@ SYSTEM_MESSAGE = (
     "answer. If the results are empty or a detail is missing, say so."
     " For a validation request with inline RDF, use validate_kg_input with the supplied "
     "record IRI and intake profile. Explain the returned findings without inventing input."
+    " For inspection mission candidate generation, call generate_coa_candidate with "
+    "the supplied brief revision and vehicle state snapshot IRIs. Explain its status, "
+    "steps, evidence, unresolved checks and validation reports. A feasible candidate "
+    "is ready for human review."
 )
 
 
@@ -68,7 +73,8 @@ class QueryKG(BaseTool):
 
 
 def make_bot():
-    return Assistant(llm=llm_config(), function_list=["query_kg", ValidateKGInput.name],
+    return Assistant(llm=llm_config(),
+                     function_list=["query_kg", ValidateKGInput.name, GenerateCOACandidate.name],
                      system_message=SYSTEM_MESSAGE)
 
 

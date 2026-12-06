@@ -7,8 +7,10 @@ from unittest.mock import patch
 
 from rdflib import Graph, Literal, Namespace, RDF, XSD
 
-from kg_validation import FieldRule, UGV, validate_input
-from kg_checks import (
+from kg.namespaces import UGV
+
+from validation.shacl import FieldRule, validate_input
+from validation.checks import (
     capability_conditions, check_candidate, check_intake, check_report,
     task_prerequisite_conditions,
 )
@@ -20,7 +22,7 @@ PROFILE = (FieldRule(EX.requireBay, EX.inspection, "inspectionBay",
 
 class ValidationTests(unittest.TestCase):
     def setUp(self):
-        self.graph = Graph().parse(Path(__file__).with_name("inspection_fixture.ttl"))
+        self.graph = Graph().parse(Path(__file__).with_name("fixtures") / "inspection_fixture.ttl")
 
     def test_checks_return_linked_reports_and_unresolved_readiness(self):
         intake_result, intake = check_intake(self.graph, EX.brief1, profile=PROFILE)
@@ -143,11 +145,11 @@ class ValidationTests(unittest.TestCase):
     def test_tool_delegates_and_parse_or_shape_errors_are_distinct(self):
         from qwen_agent.tools.base import TOOL_REGISTRY
 
-        from kg_agent import make_bot
-        from kg_validation_tool import ValidateKGInput
+        from kg.agent import make_bot
+        from validation.tool import ValidateKGInput
 
         self.assertIs(TOOL_REGISTRY["validate_kg_input"], ValidateKGInput)
-        with patch("kg_agent.Assistant") as assistant:
+        with patch("kg.agent.Assistant") as assistant:
             make_bot()
         self.assertIn("validate_kg_input", assistant.call_args.kwargs["function_list"])
         payload = {"stage": "intake", "record": EX.brief1,
