@@ -76,8 +76,8 @@ def build_messages(mode, question, hits, rows):
 def kg_rows(query_id, task=None, mission=None):
     """Run a registered CQ; returns (question, sparql_resolved, rows)."""
     import requests
-    import kg_query
-    from client import BASE
+    import kg.query as kg_query
+    from kg.client import BASE
 
     entry = kg_query.registry_entry(query_id)
     try:
@@ -87,7 +87,7 @@ def kg_rows(query_id, task=None, mission=None):
         raise SystemExit(
             f"error: no Fuseki at {BASE}. Start it with `docker compose up -d fuseki`, "
             "load the graph with `docker compose run --rm app "
-            "software/knowledge_base/load_kg.py`, or set FUSEKI_URL.")
+            "-m kg.load`, or set FUSEKI_URL.")
     return entry["question"], resolved, rows
 
 
