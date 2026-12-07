@@ -2,7 +2,7 @@
 then have the local Qwen model answer using only the returned rows (Test 1).
 
 The graph is queried by Python before Qwen is called. Qwen never writes SPARQL:
-it only sees the rows. kg_agent.py reuses run_query() as a tool (Test 2).
+it only sees the rows. kg/agent.py reuses run_query() as a tool (Test 2).
 
     python -m kg.query cq1_1 --rows-only
     python -m kg.query cq1_1
