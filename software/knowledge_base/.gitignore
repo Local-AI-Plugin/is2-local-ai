@@ -2,7 +2,7 @@
 databases/
 run/
 
-# KG query run logs (kg_query.py / kg_agent.py)
+# KG query run logs (kg/query.py / kg/agent.py)
 logs/
 exports/
 

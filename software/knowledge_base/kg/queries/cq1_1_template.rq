@@ -5,7 +5,7 @@ PREFIX owl:  <http://www.w3.org/2002/07/owl#>
 
 SELECT DISTINCT ?mission ?task ?capability ?capabilityName ?requirement ?taskClass ?axiom
 WHERE {
-  # {{mission}} and {{task}} are filled by kg_query.run_query with a resolved
+  # {{mission}} and {{task}} are filled by kg.query.run_query with a resolved
   # <IRI> or UNDEF (= any). Never edit these into free text.
   VALUES (?mission ?task) { ({{mission}} {{task}}) }
 

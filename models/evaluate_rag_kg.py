@@ -81,7 +81,7 @@ def ordered_row(row):
 
 
 def graph_evidence(version, *, pinned):
-    import kg_query
+    import kg.query as kg_query
 
     expected_query, deadline = CASES[version]
     entry = kg_query.registry_entry(expected_query)
