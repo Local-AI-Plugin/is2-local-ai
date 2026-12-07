@@ -25,7 +25,13 @@ message (the RAG pipeline, software/rag/rag.py). A system message is applied
 with rkllm_set_chat_template in Qwen's ChatML layout, the layout Ollama's
 qwen3.5 template renders (with the empty think block when thinking is off); a
 request without one uses the model's built-in template (the model is reloaded
-if a system template was set before). The .rkllm tokenizer counts a few percent
+if a system template was set before). A longer conversation (earlier user and
+assistant turns, such as the worked example in the brief extractor,
+software/knowledge_base/briefs/extraction.py) is rendered to ChatML here as Qwen3.5's
+chat template renders plain-text turns, and run with an empty RKLLM template.
+RKLLM has no constrained decoding, so a request's `format` (JSON schema) is not
+applied; the response then carries "format_enforced": false and the client must
+check the output itself. The .rkllm tokenizer counts a few percent
 more tokens than Qwen's Hugging Face tokenizer on long RAG prompts, so
 prompt_eval_count can be slightly above a client's own preflight count.
 
@@ -265,6 +271,26 @@ def parse_tool_calls(text, tools):
                       'function': {'name': name, 'arguments': json.dumps(args, ensure_ascii=False)}})
     content = text.split(TOOL_OPEN)[0].strip() if calls else text
     return content, calls
+
+
+def chatml(messages, think):
+    """A conversation -> complete Qwen ChatML prompt, as Qwen3.5's chat_template.jinja
+    renders plain-text turns: optional system first, user and assistant turns trimmed,
+    earlier assistant turns without a think block, then the generation prompt (with the
+    empty think block when thinking is off). Raises ValueError on any other shape."""
+    roles = [m.get('role') for m in messages]
+    body = roles[1:] if roles[:1] == ['system'] else roles
+    if not body or body[-1] != 'user' or any(r not in ('user', 'assistant') for r in body):
+        raise ValueError('messages must be an optional system message, then user and '
+                         'assistant turns, ending with a user turn')
+    parts = []
+    for m in messages:
+        content = m.get('content')
+        if not isinstance(content, str):
+            raise ValueError('message content must be a string')
+        parts.append(f"<|im_start|>{m['role']}\n{content.strip()}<|im_end|>\n")
+    parts.append('<|im_start|>assistant\n' + ('<think>\n' if think else '<think>\n\n</think>\n\n'))
+    return ''.join(parts)
 
 
 def held_back(text):
@@ -616,9 +642,13 @@ def main():
                 return self.send({'error': f"model '{req.get('model')}' not found"}, 404)
             msgs = req.get('messages') or []
             roles = [m.get('role') for m in msgs]
+            think = bool(req.get('think', False))
+            prompt = None  # [user] / [system, user] keep the template path the benchmarks used.
             if roles not in (['user'], ['system', 'user']):
-                return self.send({'error': 'only [user] or [system, user] messages are supported'},
-                                 400)
+                try:
+                    prompt = chatml(msgs, think)  # e.g. a worked example as earlier turns
+                except ValueError as exc:
+                    return self.send({'error': str(exc)}, 400)
             system = msgs[0]['content'] if roles[0] == 'system' else None
             opts = req.get('options') or {}
             if opts.get('num_ctx', args.context) != args.context:
@@ -628,15 +658,21 @@ def main():
             max_new = int(opts.get('num_predict', args.max_new_tokens))
             if max_new > args.max_new_tokens:
                 return self.send({'error': f'num_predict > server --max-new-tokens'}, 400)
+            penalty = float(opts.get('presence_penalty', args.presence_penalty))
             try:
-                answer, out, load_s, total_s = rt.chat(
-                    msgs[-1]['content'], max_new, bool(req.get('think', False)),
-                    float(opts.get('presence_penalty', args.presence_penalty)), system)
+                if prompt is not None:
+                    answer, out, load_s, total_s = rt.chat(prompt, max_new, think, penalty,
+                                                           raw=True)
+                else:
+                    answer, out, load_s, total_s = rt.chat(msgs[-1]['content'], max_new, think,
+                                                           penalty, system)
             except Exception as exc:  # Report, never hide, a failed run.
                 return self.send({'error': str(exc)}, 500)
             perf = out['perf'] or {}
             gen = perf.get('generate_tokens', out['callbacks'])
             self.send({
+                # RKLLM has no constrained decoding: a requested `format` is not applied.
+                **({'format_enforced': False} if req.get('format') else {}),
                 'model': args.name, 'created_at': utc_now(),
                 'message': {'role': 'assistant', 'content': answer},
                 # RKLLM's generate_tokens stops one short of max_new_tokens when the cap

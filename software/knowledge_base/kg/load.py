@@ -7,7 +7,7 @@ Both Protégé exports are RDF/XML and go in unchanged, each into its own named 
 
 A staging graph is one self-contained submission: briefs, missions, tasks, areas,
 the vehicle profile and snapshot. The saved CQ queries read the schema and
-Scenario 1 staging graphs merged (see kg_query.CQ_GRAPHS). Draft, index and
+Scenario 1 staging graphs merged (see kg.query.CQ_GRAPHS). Draft, index and
 active graphs, and the demo graphs used by client.py/smoke.py, are not touched.
 
 Pass --drop-default once to empty the default graph left by older versions of

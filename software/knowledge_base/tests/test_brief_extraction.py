@@ -19,7 +19,7 @@ from rdflib import Graph, Literal, RDF, XSD
 
 import briefs.evaluate as brief_eval
 from briefs.documents import UnreadableBrief, parse_brief, read_brief
-from briefs.extraction import (PROMPTS, brief_text, extract, messages, parse_deadline,
+from briefs.extraction import (PROMPTS, brief_text, extract, json_payload, messages, parse_deadline,
                               prompt_fingerprint, regroup, verify)
 from briefs.fields import FIELDS, PROPERTY_COVERAGE, SentenceLabelsV4, ontology_properties
 from briefs.rdf import (ACTIVE, NEEDS_CLARIFICATION, MemoryBriefStore, RevisionConflict, Upload,
@@ -463,6 +463,28 @@ class CoverageTests(unittest.TestCase):
                 self.assertIn(spec.name, text)
             for word in ("Alpha", "Rover01", "staging", "2026"):
                 self.assertNotIn(word, text, f"{version} fixed turns mention {word}")
+
+
+class UnconstrainedOutputTests(unittest.TestCase):
+    """The RKLLM NPU server cannot enforce the JSON schema, so output may be wrapped."""
+
+    def test_json_payload(self):
+        obj = '{"sentences": []}'
+        self.assertEqual(json_payload(obj), obj)
+        self.assertEqual(json_payload(f"```json\n{obj}\n```"), obj)
+        self.assertEqual(json_payload(f"```\n{obj}```"), obj)
+        self.assertEqual(json_payload(f"Here is the JSON:\n{obj}\nDone."), obj)
+        for bad in ("", "no json here", '{"sentences": [', "```json\n{oops}\n```"):
+            self.assertEqual(json_payload(bad), bad)
+
+    def test_fenced_output_commits_the_same_assertions(self):
+        parsed = read_brief(BRIEFS / brief_eval.load_cases()["BriefA_R1"]["file"])
+        answer = labeled_answer(parsed)
+        clean = AdapterTests().run_case("BriefA_R1", answer)[2]
+        fenced = AdapterTests().run_case("BriefA_R1", f"```json\n{answer}\n```")[2]
+        self.assertEqual(fenced["six_field_json"], clean["six_field_json"])
+        self.assertEqual(len(fenced["verification"].accepted), 6)
+        self.assertFalse(fenced["verification"].schema_errors)
 
 
 if __name__ == "__main__":
