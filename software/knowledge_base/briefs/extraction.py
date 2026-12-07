@@ -20,6 +20,11 @@ Prompt versions (all return, after regrouping, the six BriefExtraction fields):
 
 Inference goes through Ollama /api/chat (the rag.py entry point) with the Pydantic
 response schema as `format`, thinking off, temperature 0 and seed 42.
+
+The same call runs on the RK3588 NPU through models/rkllm_server.py (set OLLAMA_URL to
+it and pass its --name as the model; start it with --context 4096 to match num_ctx).
+RKLLM cannot apply `format`, so the output is unconstrained: json_payload() takes the
+JSON object out of any wrapping, and verify() checks everything as usual.
 """
 
 from dataclasses import asdict, dataclass, field
@@ -268,9 +273,38 @@ def call_model(turns, *, model=DEFAULT_MODEL, base=None, schema=None, options=No
             "finish_reason": result.get("done_reason"),
             "usage": {k: v for k, v in result.items() if k.endswith(("_count", "_duration"))},
             "seconds": round(elapsed, 2),
+            # Ollama applies `format` as a grammar; the RKLLM server cannot and says so.
+            "format_enforced": result.get("format_enforced", True),
             "request": {"backend": "ollama /api/chat", "server": base, "model": model,
                         "options": options, "think": payload.get("think"),
                         "format": "Pydantic JSON schema"}}
+
+
+FENCE = re.compile(r"^```[A-Za-z]*\s*\n(.*?)\n?```$", re.S)
+
+
+def json_payload(content):
+    """The JSON object in a response. Schema-constrained output (Ollama) is returned
+    unchanged. Unconstrained output (the RKLLM NPU server) may wrap the object in a
+    Markdown code fence or text; then the outermost {...} is taken if it parses.
+    Anything else is returned unchanged so verify() reports it."""
+    try:
+        json.loads(content)
+        return content
+    except json.JSONDecodeError:
+        pass
+    text = content.strip()
+    fenced = FENCE.match(text)
+    candidates = [fenced.group(1)] if fenced else []
+    if "{" in text and "}" in text:
+        candidates.append(text[text.index("{"):text.rindex("}") + 1])
+    for candidate in candidates:
+        try:
+            json.loads(candidate)
+            return candidate
+        except json.JSONDecodeError:
+            continue
+    return content
 
 
 def regroup(content, model=SentenceLabels):
@@ -505,7 +539,7 @@ def extract(parsed, *, model=DEFAULT_MODEL, prompt_version=DEFAULT_PROMPT, base=
     turns = messages(parsed, prompt_version)
     response = caller(turns, model=model, base=base or ollama_base(),
                       schema=response_schema(version.response_model))
-    content, unassigned = response["content"], []
+    content, unassigned = json_payload(response["content"]), []
     if version.response_model in SENTENCE_FIRST:
         content, unassigned = regroup(content, version.response_model)
     verification = verify(parsed, content)

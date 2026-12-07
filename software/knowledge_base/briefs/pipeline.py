@@ -39,7 +39,7 @@ from rdflib import URIRef
 import briefs.index as brief_index
 from briefs.documents import UnreadableBrief, read_brief
 from briefs.extraction import (DEFAULT_MODEL, DEFAULT_PROMPT, PROMPTS, SENTENCE_FIRST, call_model,
-                              messages, ollama_base, prompt_fingerprint, regroup,
+                              json_payload, messages, ollama_base, prompt_fingerprint, regroup,
                               sentence_coverage, verify)
 from briefs.fields import response_schema
 from briefs.mission import SCENARIO_1_INPUTS, stage_mission
@@ -178,7 +178,7 @@ def verify_node(state, deps):
         return done(state, "verify")
     record = json.loads(Path(state["extraction_file"]).read_text(encoding="utf-8"))
     parsed = read_brief(state["file"])
-    content, unassigned = record["response"]["content"], []
+    content, unassigned = json_payload(record["response"]["content"]), []
     model = PROMPTS[record["prompt_version"]].response_model
     if model in SENTENCE_FIRST:
         content, unassigned = regroup(content, model)
