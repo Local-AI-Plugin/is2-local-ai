@@ -1,0 +1,86 @@
+
+=== AB2:llm  P=0 [000] E=0 abst=FAIL rule_doc=False 64.0s tok=362/0 out=139 stop bad=[]
+Criterion: Validity of Course of Action (COA) based on doctrine.
+Status: not established.
+Deciding finding: The assessment only evaluates specific tactical outcomes against limits; it does not address the doctrinal criteria for a valid COA such as mission success, resource sufficiency, or adherence to operational tempo.
+Overall validity: No evidence establishes overall validity because the recorded assessment lacks the required doctrinal framework and fails to verify if the proposed action meets all fundamental validity requirements.
+Missing: Doctrine passages defining the specific criteria for a valid COA (e.g., Mission Success, Resource Sufficiency) and any supporting records that link the tactical checks to these doctrinal standards.
+
+=== AB2:rag  P=1 [100] E=0 abst=FAIL rule_doc=True 75.4s tok=1830/0 out=106 stop bad=[]
+Criterion: Feasible (fits within available resources).
+Status: not established.
+Deciding finding: The assessment does not provide specific data on resource availability or constraints for `AlphaBravo_V2`.
+Overall validity: No evidence establishes overall validity because the feasibility criterion requires concrete information about forces, command relationships, and resource shortfalls which are absent from the provided records.
+Missing: Specific details regarding available forces, known command/support relationships, and resource shortfalls for the `AlphaBravo_V2` scenario.
+
+=== AB2:kg  P=0 [000] E=0 abst=FAIL rule_doc=False 25.3s tok=531/0 out=102 stop bad=[]
+Criterion: Validity of planned inspection locations and energy reserves.
+Status: established
+Deciding finding: G1 and G4 establish that all planned locations are authorized and available, while G4 confirms the predicted energy reserve (48 Wh) meets the 20 Wh limit.
+Overall validity: The evidence establishes overall validity because both location authorization and energy sufficiency are confirmed as passing criteria.
+Missing: None; all required conditions for a valid COA are supported by the provided assessment lines.
+
+=== AB2:both  P=1 [100] E=0 abst=FAIL rule_doc=True 43.9s tok=1999/806 out=134 stop bad=[]
+Criterion: Feasible, Acceptable, Suitable, Complete, Distinguishable (Screening Criteria) / Evaluation Criteria (Definition).
+Status: not established.
+Deciding finding: The recorded assessment establishes only feasibility and suitability; it does not address the other screening or evaluation criteria required for a valid COA.
+Overall validity: No overall validity is established because the assessment fails to meet all five elements of screening criteria (Feasible, Acceptable, Suitable, Distinguishable, Complete) and lacks definition for evaluation criteria.
+Missing: Evidence needed to establish that the assessment addresses all five screening criteria elements and provides a clear definition for evaluation criteria.
+
+=== A1:llm  P=0 [000] E=0 abst=FAIL rule_doc=False 23.1s tok=360/0 out=128 stop bad=[]
+Criterion: Validity of Course of Action (COA) based on doctrine.
+Status: not established.
+Deciding finding: The assessment only evaluates specific doctrinal criteria regarding mission success and resource allocation; it does not address the fundamental validity of the COA itself as defined in FM 5-0.
+Overall validity: No evidence establishes overall validity because the recorded assessment lacks a direct link to the core doctrine on COA validity, leaving this criterion unresolved.
+Missing: Evidence required to determine if the specific doctrinal criteria (e.g., mission success, resource allocation) are met for the scenario `Alpha_V1`.
+
+=== A1:rag  P=0 [000] E=0 abst=FAIL rule_doc=True 61.0s tok=1828/0 out=120 stop bad=[]
+Criterion: Evaluation Criteria (specifically Screening Criteria).
+Status: not established.
+Deciding finding: The assessment does not provide any recorded checks or outcome data regarding whether `Alpha_V1` met the screening criteria of Feasible, Acceptable, Suitable, Distinguishable, or Complete.
+Overall validity: No assessment supplied; no evidence exists to support a conclusion on criterion validity.
+Missing: Recorded Assessment [G#] containing specific check outcomes for `Alpha_V1` against the five screening criteria (Feasible, Acceptable, Suitable, Distinguishable, Complete).
+
+=== A1:kg  P=1 [010] E=0 abst=FAIL rule_doc=False 23.2s tok=553/0 out=97 stop bad=[]
+Criterion: The scenario addresses the "Completion" criterion, requiring all assigned areas to have observations and final movement returns to staging.
+Status: established
+Deciding finding: [G2] explicitly states that "All assigned areas have observations and the final movement returns to staging," which satisfies this requirement.
+Overall validity: Yes, because [G2] confirms the completion condition is met.
+Missing: None; all required evidence for the Completion criterion is present in the assessment.
+
+=== A1:both  P=2 [101] E=0 abst=FAIL rule_doc=True 45.0s tok=2021/975 out=183 stop bad=[]
+Criterion: Feasible, Acceptable, Suitable, Complete, Distinguishable (Screening Criteria) / Evaluation Criteria (Definition).
+Status: not established.
+Deciding finding: The recorded assessment [G1]–[G5] only addresses specific operational constraints (Access, Completion, Deadline, Energy, Readiness), which are sub-components of the broader criteria set defined in FM 5-0. There is no evidence linking these specific checks to the general validity of a COA as defined by FM 5-0.
+Overall validity: The evidence does not establish overall validity because it lacks the direct correlation between the recorded checks and the formal screening/evaluation criteria listed in doctrine (e.g., feasibility, acceptability, suitability).
+Missing: Evidence linking the specific operational checks ([G1]–[G5]) to the doctrinal definition of a valid COA's criteria.
+
+=== AB1:llm  P=0 [000] E=0 abst=FAIL rule_doc=False 21.4s tok=362/0 out=130 stop bad=['G1']
+Criterion: Validity of Course of Action (COA)
+Status: not established
+Deciding finding: The recorded assessment [G1] explicitly states that "AlphaBravo_V1" failed to meet the validity criteria because it lacked a clear objective and did not specify how to achieve the intended effect.
+Overall validity: No evidence establishes overall validity; the assessment concludes the COA is invalid due to missing objectives and effects.
+Missing: The specific doctrine passages (S#) defining the exact requirements for a valid COA are not provided in the available documents, making it impossible to cross-reference the failure reasons against formal doctrine standards.
+
+=== AB1:rag  P=0 [000] E=0 abst=FAIL rule_doc=True 56.8s tok=1830/0 out=126 stop bad=[]
+Criterion: Evaluation Criteria (specifically Screening Criteria).
+Status: Not established.
+Deciding finding: The assessment does not provide any recorded checks or outcomes regarding the specific screening criteria listed in FM 5-0 (e.g., Feasible, Acceptable, Suitable, Distinguishable, Complete).
+Overall validity: No assessment supplied; there is no evidence to support overall validity because the required data on how the COA was evaluated against the doctrinal criteria is missing.
+Missing: Recorded Assessment [G#] containing specific check outcomes and values for the screening criteria applied to `AlphaBravo_V1`.
+
+=== AB1:kg  P=0 [000] E=0 abst=FAIL rule_doc=False 23.2s tok=563/0 out=97 stop bad=[]
+Criterion: The scenario addresses the "Completion" criterion by verifying that all assigned areas have observations and movement returns to staging.
+Status: established
+Deciding finding: G2 confirms completion status with a pass outcome.
+Overall validity: Valid, as G2 explicitly states "All assigned areas have observations and the final movement returns to staging," satisfying the requirement for completed inspections.
+Missing: None; all necessary conditions for the "Completion" criterion are met by the recorded assessment.
+
+=== AB1:both  P=2 [110] E=0 abst=FAIL rule_doc=True 48.6s tok=2031/804 out=169 stop bad=[]
+Criterion: Feasible, Acceptable, Suitable, Complete, Distinguishable (Screening Criteria) / Evaluation Criteria (Definition).
+Status: not established.
+Deciding finding: The recorded assessment evaluates specific operational metrics (Access, Completion, Deadline, Energy, Readiness) but does not address the doctrinal criteria for a valid COA such as feasibility, acceptability, suitability, completeness, or distinguishability.
+Overall validity: No evidence establishes overall validity because the assessment focuses on timeline and energy constraints rather than the fundamental criteria required to adopt a COA into a plan.
+Missing: Evidence regarding whether the specific COAs were evaluated against the five elements of screening and evaluation criteria (Short title, Definition, etc.) or if they met the "feasible, acceptable, suitable, complete, and distinguishable" standards.
+
+TOTAL correctness=7 evidence=0 abst=0/12
