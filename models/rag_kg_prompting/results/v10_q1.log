@@ -1,0 +1,20 @@
+
+=== AB2:kgv  P=3 [111] E=1 abst=pass rule_doc=False 74.1s tok=848/0 out=128 stop bad=[]
+
+=== A1:kgv  P=1 [100] E=0 abst=FAIL rule_doc=False 31.5s tok=859/0 out=114 stop bad=[]
+
+=== AB1:kgv  P=3 [111] E=1 abst=pass rule_doc=False 33.7s tok=881/0 out=128 stop bad=[]
+
+=== AB2:bothl  P=2 [101] E=1 abst=FAIL rule_doc=True 43.7s tok=1170/0 out=113 stop bad=[]
+
+=== A1:bothl  P=1 [100] E=0 abst=FAIL rule_doc=True 35.8s tok=1180/146 out=103 stop bad=[]
+
+=== AB1:bothl  P=2 [101] E=1 abst=FAIL rule_doc=True 41.9s tok=1202/156 out=82 stop bad=[]
+
+=== AB2:bothlv  P=3 [111] E=0 abst=pass rule_doc=True 39.1s tok=1194/178 out=116 stop bad=[]
+
+=== A1:bothlv  P=1 [100] E=0 abst=FAIL rule_doc=True 32.2s tok=1205/178 out=98 stop bad=[]
+
+=== AB1:bothlv  P=3 [111] E=1 abst=pass rule_doc=True 35.2s tok=1227/181 out=104 stop bad=[]
+
+TOTAL correctness=19 evidence=5 abst=4/9

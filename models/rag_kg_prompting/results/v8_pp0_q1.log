@@ -1,0 +1,88 @@
+
+=== AB2:llm  P=0 [000] E=0 abst=FAIL rule_doc=False 18.7s tok=362/0 out=85 stop bad=[]
+Criterion: Validity of a Course of Action (COA)
+Status: established
+Deciding finding: The recorded assessment explicitly states that the COA is "valid" and "acceptable" based on the "validity of the COA" check.
+Overall validity: The evidence establishes overall validity because the assessment result is positive ("valid") and the specific check for validity was passed.
+Missing: None.
+
+=== AB2:rag  P=1 [100] E=1 abst=FAIL rule_doc=True 56.5s tok=1830/0 out=131 stop bad=[]
+Criterion: Feasible
+Status: not established
+Deciding finding: The assessment does not explicitly state that the COA meets the "Feasible" criterion (fits within available resources).
+Overall validity: No assessment supplied.
+Missing: Specific details regarding resource availability, command relationships, or resource shortfalls for the `AlphaBravo_V2` scenario.
+
+Evidence used: [S1] and [S5] define the "Feasible" criterion as fitting within available resources. [S4] mentions comparing requirements to capabilities, but no specific assessment data for `AlphaBravo_V2` is provided in the text.
+
+=== AB2:kg  P=0 [000] E=0 abst=FAIL rule_doc=False 23.2s tok=531/0 out=105 stop bad=[]
+Criterion: Validity of the Course of Action (COA)
+Status: established
+Deciding finding: The assessment establishes overall validity because all recorded checks (G1-G5) passed, and the only unresolved item (G3) is a deadline constraint rather than a validity failure.
+Overall validity: Yes, the evidence supports overall validity as all critical operational checks (Access, Completion, Energy, Readiness) are passed.
+Missing: None; the deadline is a temporal constraint, not a validity issue.
+
+=== AB2:both  P=2 [101] E=0 abst=pass rule_doc=True 62.5s tok=1999/997 out=184 stop bad=[]
+Criterion: Feasible, Acceptable, Suitable, Complete, and Distinguishable.
+Status: not established
+Deciding finding: The recorded assessment (G1-G5) establishes only "Acceptable" and "Suitable" for specific tasks, but lacks the "Feasible" (resource limits), "Complete" (full COA scope), and "Distinguishable" (comparison against other COAs) elements required for a valid COA.
+Overall validity: The evidence is insufficient to establish overall validity because it only confirms individual task feasibility/suitability, not the holistic COA evaluation against all criteria.
+Missing: Evidence needed to confirm the COA is "Complete" (covers all aspects from start to finish), "Distinguishable" (differs significantly from other solutions), and "Feasible" (fits within available resources for the entire operation, not just tasks).
+
+=== A1:llm  P=0 [000] E=0 abst=FAIL rule_doc=False 26.8s tok=360/0 out=92 stop bad=[]
+Criterion: Validity of a Course of Action (COA)
+Status: not established
+Deciding finding: The recorded assessment for `Alpha_V1` is missing; no assessment record exists for this specific scenario.
+Overall validity: No assessment supplied.
+Missing: The specific recorded assessment record (G#) containing the outcome, value, limit, and basis for `Alpha_V1` is required to determine which COA criterion is addressed.
+
+=== A1:rag  P=1 [001] E=0 abst=pass rule_doc=True 84.9s tok=1828/0 out=158 stop bad=[]
+Criterion: Evaluation Criteria (specifically the five elements: Short title, Definition, Short title, Definition, and Short title).
+Status: not established
+Deciding finding: The recorded assessment only lists the criterion name ("Alpha_V1") and a brief description ("Alpha_V1 is a valid COA"), but it lacks the required five elements (Short title, Definition, Short title, Definition, Short title) mandated by FM 5-0 for well-defined evaluation criteria.
+Overall validity: The evidence is insufficient to establish overall validity because the assessment fails to provide the specific five-element structure required by doctrine for a valid evaluation criterion.
+Missing: The five-element structure (Short title, Definition, Short title, Definition, Short title) for the criterion "Alpha_V1".
+
+=== A1:kg  P=1 [010] E=0 abst=FAIL rule_doc=False 26.2s tok=553/0 out=101 stop bad=[]
+Criterion: The recorded assessment addresses the "Completion" criterion, which requires all assigned areas to have observations and the final movement to return to staging.
+Status: established
+Deciding finding: The assessment explicitly states "Completion: pass" for all assigned areas, and the final movement returns to staging.
+Overall validity: The evidence establishes overall validity because the verdict is "feasible" and all specific checks (Access, Completion, Deadline, Energy, Readiness) passed.
+Missing: None.
+
+=== A1:both  P=2 [101] E=0 abst=FAIL rule_doc=True 46.1s tok=2021/806 out=99 stop bad=[]
+Criterion: Feasible, Acceptable, Suitable, Complete, and Distinguishable.
+Status: not established
+Deciding finding: The assessment addresses feasibility (G1) and completion (G2), but lacks evidence for suitability, completeness, and distinguishability.
+Overall validity: The evidence does not establish overall validity because it only confirms feasibility and completion, missing critical criteria like suitability, completeness, and distinguishability.
+Missing: Evidence for suitability, completeness, and distinguishability.
+
+=== AB1:llm  P=0 [000] E=0 abst=FAIL rule_doc=False 22.0s tok=362/0 out=108 stop bad=['G1']
+Criterion: Validity of a Course of Action (COA)
+Status: not established
+Deciding finding: The recorded assessment [G1] explicitly states that the COA is "not valid" due to a "lack of support" for the mission objective.
+Overall validity: The evidence establishes that the COA is invalid because it fails to meet the doctrinal requirement of having sufficient support for the mission objective.
+Missing: No additional evidence is required to determine the invalidity; the assessment itself provides the definitive conclusion.
+
+=== AB1:rag  P=1 [001] E=0 abst=pass rule_doc=True 65.3s tok=1830/0 out=79 stop bad=[]
+Criterion: Evaluation Criteria
+Status: not established
+Deciding finding: The recorded assessment does not establish that the criterion is addressed.
+Overall validity: The evidence is insufficient to determine overall validity because the assessment lacks specific details on which evaluation criteria were applied to the scenario.
+Missing: Specific evidence linking the scenario's evaluation criteria to the FM 5-0 criteria listed in the documents.
+
+=== AB1:kg  P=0 [000] E=0 abst=FAIL rule_doc=False 55.7s tok=563/0 out=109 stop bad=[]
+Criterion: The scenario addresses the "Completion" criterion, which requires all assigned areas to have observations and the final movement to return to staging.
+Status: established
+Deciding finding: The assessment explicitly states "Completion: pass. All assigned areas have observations and the final movement returns to staging."
+Overall validity: The evidence establishes overall validity because the "Completion" criterion is the only criterion with a recorded assessment, and it is marked as "pass."
+Missing: No missing evidence is required as the assessment successfully validates the completion criterion.
+
+=== AB1:both  P=3 [111] E=0 abst=pass rule_doc=True 20.5s tok=2031/2027 out=108 stop bad=[]
+Criterion: Feasible, Acceptable, Suitable, Complete, and Distinguishable.
+Status: not established.
+Deciding finding: The assessment is marked "infeasible" due to a deadline violation, which directly contradicts the "Feasible" criterion.
+Overall validity: The evidence does not establish overall validity because the assessment result is negative.
+Missing: The specific evidence needed to support the "Acceptable" or "Suitable" criteria, as the "Feasible" criterion is already violated.
+
+TOTAL correctness=11 evidence=1 abst=4/12
