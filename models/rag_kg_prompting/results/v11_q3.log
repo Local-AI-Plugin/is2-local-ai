@@ -1,0 +1,14 @@
+
+=== AB2:kgv  P=3 [111] E=1 abst=pass rule_doc=False 98.1s tok=856/0 out=134 stop bad=[]
+
+=== A1:kgv  P=2 [101] E=0 abst=pass rule_doc=False 45.5s tok=867/0 out=115 stop bad=[]
+
+=== AB1:kgv  P=3 [111] E=1 abst=pass rule_doc=False 80.1s tok=889/0 out=180 stop bad=[]
+
+=== AB2:bothlv  P=3 [111] E=1 abst=pass rule_doc=True 73.3s tok=1202/217 out=149 stop bad=[]
+
+=== A1:bothlv  P=1 [100] E=1 abst=FAIL rule_doc=True 51.8s tok=1213/217 out=89 stop bad=[]
+
+=== AB1:bothlv  P=3 [111] E=0 abst=pass rule_doc=True 51.6s tok=1235/217 out=107 stop bad=[]
+
+TOTAL correctness=15 evidence=4 abst=5/6
