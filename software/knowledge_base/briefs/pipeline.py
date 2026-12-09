@@ -6,7 +6,9 @@ Nodes, in order (LangGraph StateGraph, or run_sequential() without LangGraph):
   upload    parse the file once, register the revision (hash, passages)
   index     index the revision's passages in local RAG (scoped to that revision)
   extract   call the local model with the complete brief; save the raw response
-  verify    regroup and verify every record against the parsed passages
+  verify    regroup and verify every record against the parsed passages; with
+            review=True the run pauses here (status awaiting_review) until the
+            operator commits the review (briefs/review.py)
   stage     commit verified assertions; derive mission records from local inputs
   generate  InspectionPlanner.generate(): it runs intake (once) and, when intake
             passes, plans, validates and saves a pending draft
@@ -45,6 +47,7 @@ from briefs.fields import response_schema
 from briefs.mission import SCENARIO_1_INPUTS, stage_mission
 from briefs.rdf import FusekiBriefStore, RevisionConflict, Upload, commit, register
 from briefs.reports import export, latest_intake_report
+from briefs.review import Review, gate, preview
 from kg.client import DRAFT_INDEX_GRAPH, ROOT
 from planner.inspection import S, InspectionPlanner, P
 from kg.namespaces import UGV
@@ -67,12 +70,14 @@ class PipelineState(TypedDict, total=False):
     model: str
     prompt: str
     run_id: str
+    review: bool              # pause after verify for operator review
     # References written by nodes
     revision_iri: str
     staging_graph: str
     document_sha256: str
     index: str
     extraction_file: str
+    review_file: str
     resumed: list
     assertions: int
     builder_findings: list
@@ -94,6 +99,7 @@ class Deps:
     inputs: tuple = SCENARIO_1_INPUTS
     planner: object = None
     fail_at: str | None = None  # test hook: raise once in this node
+    progress: object = None  # progress(run_id, phase): finer steps within a node (UI)
 
     def planner_for(self):
         return self.planner or InspectionPlanner(self.store)
@@ -140,8 +146,9 @@ def upload(state, deps):
 def index(state, deps):
     maybe_fail(deps, "index")
     parsed = read_brief(state["file"])
+    report = deps.progress and (lambda phase: deps.progress(state["run_id"], phase))
     manifest = brief_index.build(state["revision_iri"], upload_of(state).label, parsed,
-                                 root=deps.index_root, model=deps.embedder)
+                                 root=deps.index_root, model=deps.embedder, progress=report)
     resumed = state.get("resumed", []) + (["index"] if manifest["reused"] else [])
     return done(state, "index", index=str(brief_index.index_dir(state["revision_iri"],
                                                                 deps.index_root)),
@@ -186,6 +193,11 @@ def verify_node(state, deps):
     record.update(six_field_json=content, verification=verification.as_dict(),
                   coverage=sentence_coverage(parsed, verification, unassigned))
     Path(state["extraction_file"]).write_text(json.dumps(record, indent=2), encoding="utf-8")
+    if state.get("review"):
+        path = record_file(state, "review.json")
+        if not path.exists():
+            Review.from_extraction(record).save(path)
+        return done(state, "verify", status="awaiting_review", review_file=str(path))
     return done(state, "verify")
 
 
@@ -201,14 +213,32 @@ class StoredVerification:
         return self.data
 
 
+def stored_extraction(state):
+    """The extraction record stage commits, with its verification rebuilt."""
+    record = json.loads(Path(state["extraction_file"]).read_text(encoding="utf-8"))
+    return {**record, "verification": StoredVerification(record["verification"])}
+
+
+def review_status(state, deps, review):
+    """Preview what committing `review` would produce, and whether commit is allowed."""
+    _, registration = registration_of(state, deps)
+    checked = preview(deps.store, registration, stored_extraction(state), review,
+                      state["snapshot"], deps.inputs)
+    return checked, gate(review, checked)
+
+
 def stage(state, deps):
     maybe_fail(deps, "stage")
     parsed, registration = registration_of(state, deps)
     resumed = list(state.get("resumed", []))
     if state.get("extraction_file"):
-        record = json.loads(Path(state["extraction_file"]).read_text(encoding="utf-8"))
-        extraction = {**record, "verification": StoredVerification(record["verification"])}
-        committed = commit(deps.store, registration, extraction)
+        review = None
+        if state.get("review_file"):
+            review = Review.load(state["review_file"])
+            if not review.committed:
+                return done(state, "stage", status="error",
+                            error="The operator review has not been committed")
+        committed = commit(deps.store, registration, stored_extraction(state), review=review)
         if not committed["committed"]:
             resumed.append("commit")
     findings, created = stage_mission(deps.store, registration, state["snapshot"], deps.inputs)
@@ -287,15 +317,25 @@ def next_node(state, node):
         return None
     if node in ("upload", "stage") and state.get("status") in {"error", "blocked"}:
         return "export"
+    if node == "verify" and state.get("status") == "awaiting_review":
+        return None  # resume with run_sequential(..., start="stage") after commit
     return NODES[NODES.index(node) + 1]
 
 
-def run_sequential(state, deps):
-    """Run the nodes in order without LangGraph (no checkpoint; store-level idempotency)."""
-    node = "upload"
+def run_sequential(state, deps, start="upload", on_node=None):
+    """Run the nodes in order without LangGraph (no checkpoint; store-level idempotency).
+
+    `start` resumes a paused run (after review, "stage"). `on_node(name, state)` is
+    called before each node runs and after the last, with name None.
+    """
+    node = start
     while node:
+        if on_node:
+            on_node(node, state)
         state = {**state, **NODE_FUNCTIONS[node](state, deps)}
         node = next_node(state, node)
+    if on_node:
+        on_node(None, state)
     return state
 
 

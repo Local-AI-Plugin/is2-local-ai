@@ -29,6 +29,10 @@ Revision policy for assertion status:
 - Earlier revisions are left as they are, in their own graphs. A new revision links
   to them with p:supersedes.
 
+Operator review (briefs/review.py): an edited record stays with status "superseded",
+a removed one with "withdrawn", and each operator value is its own assertion with
+b:enteredBy "operator" and a sourceLocation that says so.
+
 Extraction records (the run and its p: provenance) are kept apart from the ugv:
 assertions, from records the mission builder derives, and from intake findings.
 """
@@ -46,7 +50,8 @@ from rdflib import Graph, Literal, Namespace, RDF, URIRef, XSD
 
 from briefs.extraction import parse_deadline
 from briefs.fields import FIELD_BY_NAME, FIELDS
-from kg.client import SCHEMA_GRAPH, STAGING_PREFIX, query
+from briefs.review import OPERATOR
+from kg.client import SCHEMA_GRAPH, STAGING_PREFIX, query, update
 from planner.inspection import FusekiPlanningStore, intake_profile, subclass_axioms
 from validation.checks import check_intake
 from kg.namespaces import UGV
@@ -61,7 +66,8 @@ class RevisionConflict(ValueError):
     """The upload contradicts a registered revision; a new revision number is needed."""
 
 
-SafeId = Annotated[str, StringConstraints(pattern=SAFE_ID.pattern + "$")]
+# Anchored at both ends: Pydantic matches `pattern` anywhere in the string.
+SafeId = Annotated[str, StringConstraints(pattern="^" + SAFE_ID.pattern + "$")]
 
 
 class Upload(BaseModel):
@@ -146,6 +152,10 @@ class FusekiBriefStore(FusekiPlanningStore):
 }}""")["results"]["bindings"]
         return sorted(row["g"]["value"] for row in rows)
 
+    def drop(self, graph):
+        """Delete a named graph (briefs/clear.py)."""
+        update(f"DROP SILENT GRAPH <{URIRef(graph)}>")
+
 
 class MemoryBriefStore:
     """Named graphs in memory with the FusekiBriefStore methods (tests, dry runs)."""
@@ -166,6 +176,9 @@ class MemoryBriefStore:
     def save(self, graph, data):
         self.records[str(graph)] = Graph() + data
 
+    def drop(self, graph):
+        self.records.pop(str(graph), None)
+
     def append(self, graph, data):
         self.records.setdefault(str(graph), Graph())
         self.records[str(graph)] += data
@@ -178,7 +191,10 @@ def register(store, parsed, upload, namespace="brief"):
         raise ValueError(f"Namespace {namespace!r} must be 1-64 letters, digits, . _ -")
     if parsed.stated_revision and parsed.stated_revision != upload.label:
         raise RevisionConflict(f"The document states revision {parsed.stated_revision!r} "
-                               f"but was uploaded as {upload.label!r}")
+                               f"but was uploaded as {upload.label!r} (Brief ID + '_R' + "
+                               "Revision, unless a revision label is given). Enter "
+                               f"{parsed.stated_revision!r} as the revision label, or fix "
+                               "the Brief ID and Revision.")
 
     graph_name = staging_graph(upload, namespace)
     brief = brief_iri(upload.brief_id, upload.revision, namespace)
@@ -263,11 +279,21 @@ def assertion_iri(brief, record):
     return URIRef(f"urn:is2:assertion:{hashlib.sha256(key.encode()).hexdigest()[:32]}")
 
 
-def commit(store, registration, extraction, server=None):
+def operator_iri(brief, entry):
+    key = json.dumps([str(brief), "operator", entry.field, entry.id, entry.value])
+    return URIRef(f"urn:is2:assertion:{hashlib.sha256(key.encode()).hexdigest()[:32]}")
+
+
+def commit(store, registration, extraction, server=None, review=None):
     """Write the run record and verified assertions once per revision.
 
     Returns {"committed": bool, "assertions": [...], "clarifications": [...]}. A
     revision that already supplies assertions is left untouched (retry or resume).
+
+    With a `review` (briefs.review.Review), an extracted record the operator edited
+    is kept with status "superseded", one they removed with status "withdrawn", and
+    each operator value is written as its own assertion (b:enteredBy "operator",
+    b:replaces the record it edits). Every field the operator confirmed is recorded.
     """
     current = store.load(registration.graph)
     existing = sorted(map(str, current.objects(registration.brief, UGV.supplies)))
@@ -294,28 +320,60 @@ def commit(store, registration, extraction, server=None):
 
     assertions, clarifications = [], []
     upload = registration.upload
-    for record in verification.accepted:
-        spec = FIELD_BY_NAME[record.field]
-        literal, status, note = typed_value(spec, record.value)
-        node = assertion_iri(registration.brief, record)
+
+    def add_assertion(node, spec, value, location, paragraph, evidence, status=None):
+        literal, typed_status, note = typed_value(spec, value)
+        status = status or typed_status
         data.add((registration.brief, UGV.supplies, node))
         data.add((node, RDF.type, spec.assertion_class))
         data.add((node, UGV.isAbout, registration.mission))
         data.add((node, UGV.concernsFactor, factor_iri(spec.factor_name)))
         data.add((node, UGV.field, Literal(spec.name, datatype=XSD.string)))
         data.add((node, UGV.typedValue, literal))
-        data.add((node, UGV.sourceLocation,
-                  Literal(source_location(upload, record.paragraph), datatype=XSD.string)))
+        data.add((node, UGV.sourceLocation, Literal(location, datatype=XSD.string)))
         data.add((node, UGV.assertionStatus, Literal(status, datatype=XSD.string)))
-        data.add((node, B.evidence, Literal(record.evidence)))
-        data.add((node, B.fromPassage, passage_iri(registration.brief, record.paragraph)))
-        data.add((node, B.extractedBy, run))
-        if note:
+        if evidence:
+            data.add((node, B.evidence, Literal(evidence)))
+        if paragraph is not None:
+            data.add((node, B.fromPassage, passage_iri(registration.brief, paragraph)))
+        if note and status == NEEDS_CLARIFICATION:
             data.add((node, B.clarificationNeeded, Literal(note)))
             clarifications.append({"assertion": str(node), "field": spec.name,
-                                   "value": record.value, "reason": note,
-                                   "source": source_location(upload, record.paragraph)})
+                                   "value": value, "reason": note, "source": location})
         assertions.append(str(node))
+
+    replacements = {}
+    for index, record in enumerate(verification.accepted):
+        spec = FIELD_BY_NAME[record.field]
+        node = assertion_iri(registration.brief, record)
+        status, replacement = review.outcome(index) if review else ("active", None)
+        add_assertion(node, spec, record.value, source_location(upload, record.paragraph),
+                      record.paragraph, record.evidence,
+                      status=None if status == "active" else status)
+        data.add((node, B.extractedBy, run))
+        if replacement is not None:
+            replacements[replacement.id] = node
+
+    if review is not None:
+        reviewed = URIRef(f"{registration.brief}:review")
+        data.add((reviewed, RDF.type, B.OperatorReview))
+        data.add((reviewed, B.reviewOf, registration.brief))
+        data.add((reviewed, B.reviewedBy, Literal(OPERATOR)))
+        data.add((reviewed, B.committedAt, now()))
+        for name in review.confirmed:
+            data.add((reviewed, B.confirmedField, Literal(name)))
+        edited = [e for e in review.entries if e.edited] + review.operator_entries()
+        for entry in edited:
+            spec = FIELD_BY_NAME[entry.field]
+            node = operator_iri(registration.brief, entry)
+            location = ("Operator entry" if entry.paragraph is None else
+                        f"Operator entry; see {source_location(upload, entry.paragraph)}")
+            add_assertion(node, spec, entry.value, location, entry.paragraph, entry.evidence)
+            data.add((node, B.enteredBy, Literal(OPERATOR)))
+            data.add((node, B.enteredIn, reviewed))
+            if entry.id in replacements:
+                data.add((node, B.replaces, replacements[entry.id]))
+                data.add((replacements[entry.id], B.supersededBy, node))
     store.append(registration.graph, data)
     return {"committed": True, "assertions": sorted(assertions),
             "clarifications": clarifications, "run": str(run)}

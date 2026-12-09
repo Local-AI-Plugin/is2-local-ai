@@ -1,0 +1,6 @@
+# Operator console (api.py). Install the knowledge_base requirements first:
+#   pip install -r software/knowledge_base/requirements.txt -r software/host_interface/requirements.txt
+fastapi==0.165.0
+uvicorn==0.54.0
+python-multipart==0.0.34  # FastAPI form and file uploads
+httpx==0.28.1             # fastapi.testclient (tests only)

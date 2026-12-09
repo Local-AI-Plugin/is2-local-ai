@@ -27,8 +27,14 @@ def index_dir(revision_iri, root=INDEX_ROOT):
     return Path(root) / hashlib.sha256(str(revision_iri).encode()).hexdigest()[:24]
 
 
-def build(revision_iri, revision_label, parsed, *, root=INDEX_ROOT, model=None):
-    """Index one revision's passages. Re-indexing the same document is a no-op."""
+def build(revision_iri, revision_label, parsed, *, root=INDEX_ROOT, model=None,
+          progress=None):
+    """Index one revision's passages. Re-indexing the same document is a no-op.
+
+    `progress(phase)` is called with "weights" before the embedding model loads and
+    "chunks" before the passages are embedded.
+    """
+    progress = progress or (lambda phase: None)
     import faiss
 
     target = index_dir(revision_iri, root)
@@ -38,7 +44,10 @@ def build(revision_iri, revision_label, parsed, *, root=INDEX_ROOT, model=None):
         if manifest["document_sha256"] != parsed.sha256:
             raise ValueError(f"{revision_label} is already indexed from a different document")
         return {**manifest, "reused": True}
-    model = model or rag.embedding_model()
+    if model is None:
+        progress("weights")
+        model = rag.embedding_model()
+    progress("chunks")
     rows = [{"revision": str(revision_iri), "revision_label": revision_label,
              "document_sha256": parsed.sha256, "paragraph": p.paragraph,
              "heading": p.heading, "locator": p.locator, "text": p.body}

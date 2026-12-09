@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Athena · Operator console</title>
+<link rel="icon" type="image/png" href="athena-owl.png">
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" href="./" data-action="home" title="Home: upload or choose a brief">
+    <img src="athena-owl.png" width="35" height="28" alt="">
+    <!-- The logo's A has no crossbar: drawn with a capital lambda, read as "Athena". -->
+    <span class="wordmark" aria-label="Athena"><span aria-hidden="true">ΛTHENΛ</span></span>
+  </a>
+  <div class="brief">
+    <span class="divider" aria-hidden="true"></span>
+    <label class="run-select">
+      <span class="sr-only">Run</span>
+      <select id="run-select" aria-label="Run"></select>
+    </label>
+    <button class="btn btn-small" id="open-upload" type="button">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 16V4M6 10l6-6 6 6M4 20h16"/></svg>
+      Upload new brief
+    </button>
+  </div>
+  <div class="system" id="system"></div>
+</header>
+
+<main class="page">
+  <section class="panel run-strip" aria-label="Pipeline run" id="run-strip" hidden>
+    <ol id="steps"></ol>
+    <span id="run-message"></span>
+  </section>
+
+  <nav class="tabs" aria-label="Workflow" id="tabs" hidden></nav>
+
+  <div id="view"></div>
+</main>
+
+<dialog id="upload-dialog" aria-labelledby="upload-title">
+  <form id="upload-form" method="dialog">
+    <h2 id="upload-title">Upload a brief</h2>
+    <label class="drop">
+      <span id="file-label"><strong>Choose a file</strong> (PDF, DOCX or TXT)</span>
+      <input type="file" name="file" accept=".pdf,.docx,.txt" required>
+    </label>
+    <div class="grid-2">
+      <label>Brief ID<input name="brief_id" required placeholder="BriefA"></label>
+      <label>Revision<input name="revision" required placeholder="1"></label>
+      <label>Mission ID<input name="mission_id" required placeholder="MissionAlpha"></label>
+      <label>Revision label <span class="muted">(optional)</span><input name="label" placeholder="BriefA_R1"></label>
+    </div>
+    <p class="muted" id="label-preview" style="font-size:13px;margin:0">Revision label: enter a Brief ID and Revision. It must match any "Document revision:" line in the brief.</p>
+    <p class="error" id="upload-error" role="alert"></p>
+    <div class="actions">
+      <button class="btn" type="button" id="cancel-upload">Cancel</button>
+      <button class="btn btn-primary" type="submit" value="upload">Upload and extract</button>
+    </div>
+  </form>
+</dialog>
+
+<script src="app.js"></script>
+</body>
+</html>

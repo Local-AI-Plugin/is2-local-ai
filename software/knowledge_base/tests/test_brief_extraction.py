@@ -391,6 +391,11 @@ class UploadTests(unittest.TestCase):
                 Upload(**{"brief_id": "B", "revision": "1", "mission_id": "M", **change})
         with self.assertRaises(ValidationError):
             good.brief_id = "other"  # frozen
+        # With a valid label, the ID patterns alone must reject these (anchored match).
+        for change in ({"brief_id": "brief one"}, {"mission_id": "../x"}, {"revision": "a b"}):
+            with self.subTest(change=change), self.assertRaises(ValidationError):
+                Upload(**{"brief_id": "B", "revision": "1", "mission_id": "M",
+                          "revision_label": "B_R1", **change})
 
 
 class StartTimeTests(unittest.TestCase):
