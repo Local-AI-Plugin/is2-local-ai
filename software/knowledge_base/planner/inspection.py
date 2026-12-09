@@ -464,9 +464,10 @@ class InspectionPlanner:
                          "unresolved_checks": ["Completion deadline"] if deadlines else [],
                          "candidate_structure": structure}
 
-    def decide(self, candidate_version_id, decision, decided_by):
+    def decide(self, candidate_version_id, decision, decided_by, note=None):
         """Record a reviewer's decision. Approval copies the staging graph and the
-        approved draft's own records (not its pinned input) into the active graph."""
+        approved draft's own records (not its pinned input) into the active graph.
+        An optional note is kept on the decision record as rdfs:comment."""
         version = iri(candidate_version_id)
         if decision not in DECISIONS:
             raise ValueError(f"Decision must be one of {DECISIONS}")
@@ -506,6 +507,8 @@ class InspectionPlanner:
         decided.add((record, UGV.decision, Literal(decision)))
         decided.add((record, UGV.decidedBy, Literal(decided_by.strip())))
         decided.add((record, UGV.decidedAt, now()))
+        if note and note.strip():
+            decided.add((record, RDFS.comment, Literal(note.strip())))
         self.store.append(version, decided)  # the draft keeps its review outcome
         if decision == "approved":
             # The pinned input repeats staging facts; leaving it out keeps the
